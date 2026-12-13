@@ -1,9 +1,6 @@
 import React, { useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import {
-  ArrowLeft,
-  Calendar,
-  Users,
   Edit3,
   UserPlus,
   Trash2,
@@ -16,6 +13,7 @@ import { EditEventModal } from "../../components/events/EditEventModal";
 import { TeamAssignmentModal } from "../../components/events/TeamAssignmentModal";
 import { DeleteEventDialog } from "../../components/events/DeleteEventDialog";
 import { EventStatusBadge } from "../../components/events/EventStatusBadge";
+import { Button } from "../../components/ui/Button";
 import { PhotoWorkspace } from "../../components/photos/PhotoWorkspace";
 import GalleryWorkspace from "../../components/gallery/GalleryWorkspace";
 import type { User } from "../../types";
@@ -34,13 +32,13 @@ export const EventDetailPage: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="p-6 xl:p-8 space-y-6 animate-pulse">
-        <div className="h-6 w-32 rounded bg-[#E4E8EE]" />
-        <div className="h-10 w-2/3 rounded bg-[#E4E8EE]" />
-        <div className="h-32 w-full rounded-2xl bg-[#E4E8EE]" />
+      <div className="space-y-6 p-4 sm:p-6 lg:p-8 animate-pulse">
+        <div className="h-6 w-32 rounded bg-line" />
+        <div className="h-10 w-2/3 rounded bg-line" />
+        <div className="h-32 w-full rounded-sm bg-line" />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="h-48 rounded-2xl bg-[#E4E8EE]" />
-          <div className="h-48 rounded-2xl bg-[#E4E8EE]" />
+          <div className="h-48 rounded-sm bg-line" />
+          <div className="h-48 rounded-sm bg-line" />
         </div>
       </div>
     );
@@ -48,26 +46,26 @@ export const EventDetailPage: React.FC = () => {
 
   if (isError || !event) {
     return (
-      <div className="p-6 xl:p-8">
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-[#E4E8EE] bg-white p-12 text-center shadow-[0_2px_12px_rgba(17,27,51,0.04)]">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-red-100 text-red-600 mb-4">
+      <div className="p-4 sm:p-6 lg:p-8">
+        <div className="flex flex-col items-center justify-center rounded-sm border border-line bg-canvas p-12 text-center">
+          <div className="flex h-12 w-12 items-center justify-center rounded-sm bg-danger-soft text-danger mb-4">
             <AlertCircle size={24} />
           </div>
-          <h2 className="text-[18px] font-extrabold text-[#111B33]">Event not found</h2>
-          <p className="mt-1 text-[14px] text-[#586982]">
+          <h2 className="text-[18px] font-semibold text-ink">Event not found</h2>
+          <p className="mt-1 text-[14px] text-ink-secondary">
             Unable to load this event. It may have been deleted or you may not have access.
           </p>
           <div className="mt-6 flex items-center gap-3">
             <button
               onClick={() => refetch()}
-              className="flex items-center gap-2 rounded-xl border border-[#E4E8EE] bg-white px-4 py-2 text-[13.5px] font-bold text-[#111B33] hover:bg-[#F7F9FC]"
+              className="flex items-center gap-2 rounded-sm border border-line bg-canvas px-4 py-2 text-[13.5px] font-semibold text-ink hover:bg-surface"
             >
               <RefreshCw size={15} />
               <span>Try Again</span>
             </button>
             <Link
               to="/app/events"
-              className="flex items-center gap-2 rounded-xl bg-[#1769FF] px-4 py-2 text-[13.5px] font-bold text-white hover:bg-[#0F5BE7]"
+              className="flex items-center gap-2 rounded-sm bg-primary px-4 py-2 text-[13.5px] font-semibold text-white hover:bg-primary-hover"
             >
               Back to Events
             </Link>
@@ -76,18 +74,6 @@ export const EventDetailPage: React.FC = () => {
       </div>
     );
   }
-
-  const createdDate = new Date(event.createdAt).toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
-
-  const updatedDate = new Date(event.updatedAt).toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
 
   const creatorName =
     typeof event.createdBy === "object" && event.createdBy !== null
@@ -104,167 +90,104 @@ export const EventDetailPage: React.FC = () => {
     }
   };
 
+  const code = `EVT_${event._id.slice(-4).toUpperCase()}`;
+  const fmt = (iso: string) =>
+    new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }).toUpperCase();
+  const teamCount = event.teamMembers?.length ?? 0;
+
   return (
-    <div className="p-6 xl:p-8">
-      {/* ── Back Navigation ── */}
-      <Link
-        to="/app/events"
-        className="inline-flex items-center gap-2 text-[13px] font-bold text-[#586982] hover:text-[#1769FF] transition-colors mb-4"
-      >
-        <ArrowLeft size={16} />
-        <span>Back to Events</span>
-      </Link>
+    <div className="space-y-6 p-4 sm:p-6 lg:p-8">
+      {/* ── Header ── */}
+      <header className="flex flex-col gap-4 border-b border-ink pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <div className="mb-2 flex items-center gap-3">
+            <span className="bg-ink px-1.5 py-0.5 font-mono text-[10px] text-white">{code}</span>
+            <EventStatusBadge status={event.status} variant="page" />
+          </div>
+          <h2 className="font-display text-[24px] font-bold leading-tight sm:text-[28px]">{event.title}</h2>
+          <p className="mt-1 max-w-2xl text-[13px] text-ink-secondary">{event.description || "No description provided."}</p>
+        </div>
 
-      {/* ── Header Banner & Actions ── */}
-      <div className="mb-8 rounded-2xl border border-[#E4E8EE] bg-white p-6 shadow-[0_2px_12px_rgba(17,27,51,0.04)]">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <div className="flex items-center gap-3 mb-2">
-              <span className="text-[11px] font-bold uppercase tracking-widest text-[#1769FF]">
-                EVENT WORKSPACE
-              </span>
-              <EventStatusBadge status={event.status} variant="page" />
-            </div>
-            <h1 className="text-[26px] font-extrabold tracking-tight text-[#111B33] sm:text-[30px]">
-              {event.title}
-            </h1>
-            <p className="mt-1 text-[14.5px] text-[#586982] max-w-2xl">
-              {event.description || "No description provided."}
-            </p>
+        {isAdmin && (
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <Button variant="quiet" size="sm" fullWidth={false} onClick={() => setIsEditModalOpen(true)}>
+              <Edit3 size={13} /> Edit
+            </Button>
+            <Button variant="quiet" size="sm" fullWidth={false} onClick={() => setIsTeamModalOpen(true)}>
+              <UserPlus size={13} /> Team
+            </Button>
+            <Button
+              variant="quiet"
+              size="sm"
+              fullWidth={false}
+              className="border-danger/30 text-danger hover:bg-danger-soft"
+              onClick={() => setIsDeleteDialogOpen(true)}
+            >
+              <Trash2 size={13} /> Delete
+            </Button>
+          </div>
+        )}
+      </header>
+
+      {/* ── Information and team ── */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <section className="overflow-hidden rounded-sm border border-line" aria-labelledby="info-h">
+          <div className="border-b border-line bg-surface px-4 py-2.5">
+            <h3 id="info-h" className="font-display text-[12px] font-bold uppercase tracking-wider">Event information</h3>
+          </div>
+          <dl className="divide-y divide-line">
+            {[
+              ["Created by", creatorName, false],
+              ["Created", fmt(event.createdAt), true],
+              ["Last updated", fmt(event.updatedAt), true],
+            ].map(([label, value, mono]) => (
+              <div key={label as string} className="flex items-center justify-between gap-4 px-4 py-2.5">
+                <dt className="label">{label as string}</dt>
+                <dd className={`truncate text-[13px] font-medium ${mono ? "font-mono text-[12px]" : ""}`}>{value as string}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section className="overflow-hidden rounded-sm border border-line lg:col-span-2" aria-labelledby="team-h">
+          <div className="flex items-center justify-between border-b border-line bg-surface px-4 py-2.5">
+            <h3 id="team-h" className="font-display text-[12px] font-bold uppercase tracking-wider">Assigned team</h3>
+            <span className="meta">{teamCount} {teamCount === 1 ? "MEMBER" : "MEMBERS"}</span>
           </div>
 
-          {/* Admin Mutation Controls */}
-          {isAdmin && (
-            <div className="flex flex-wrap items-center gap-2 shrink-0 pt-2 sm:pt-0">
-              <button
-                onClick={() => setIsEditModalOpen(true)}
-                className="flex items-center gap-1.5 rounded-xl border border-[#E4E8EE] bg-white px-3.5 py-2 text-[13px] font-bold text-[#111B33] hover:bg-[#F7F9FC] hover:border-[#D4D4D8] transition-all"
-              >
-                <Edit3 size={15} className="text-[#586982]" />
-                <span>Edit Event</span>
-              </button>
-
-              <button
-                onClick={() => setIsTeamModalOpen(true)}
-                className="flex items-center gap-1.5 rounded-xl border border-[#E4E8EE] bg-white px-3.5 py-2 text-[13px] font-bold text-[#111B33] hover:bg-[#F7F9FC] hover:border-[#D4D4D8] transition-all"
-              >
-                <UserPlus size={15} className="text-[#586982]" />
-                <span>Manage Team</span>
-              </button>
-
-              <button
-                onClick={() => setIsDeleteDialogOpen(true)}
-                className="flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-[13px] font-bold text-red-600 hover:bg-red-100 transition-all"
-              >
-                <Trash2 size={15} />
-                <span>Delete</span>
-              </button>
+          {teamCount === 0 ? (
+            <div className="px-4 py-8">
+              <p className="text-[13px] font-semibold">No one assigned yet</p>
+              <p className="mt-1 text-[12px] text-ink-secondary">Assign photographers or editors to let them upload to this event.</p>
+              {isAdmin && (
+                <button onClick={() => setIsTeamModalOpen(true)} className="mt-3 font-mono text-[11px] font-medium uppercase text-primary hover:underline">
+                  Manage team →
+                </button>
+              )}
             </div>
+          ) : (
+            <ul className="grid grid-cols-1 divide-y divide-line sm:grid-cols-2 sm:divide-y-0">
+              {event.teamMembers.map((member: User | string, i: number) => {
+                const userObj = typeof member === "object" ? (member as User) : null;
+                const name = userObj ? userObj.name : "Team member";
+                return (
+                  <li
+                    key={userObj?._id || String(member)}
+                    className={`flex items-center gap-3 px-4 py-2.5 ${i >= 2 ? "sm:border-t sm:border-line" : ""} ${i % 2 === 1 ? "sm:border-l sm:border-line" : ""}`}
+                  >
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border border-line bg-gridcell font-mono text-[10px] font-medium">
+                      {name.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2)}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-[13px] font-medium">{name}</span>
+                      {userObj?.email && <span className="block truncate font-mono text-[11px] text-ink-muted">{userObj.email}</span>}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
           )}
-        </div>
-      </div>
-
-      {/* ── Main Content Grid ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-        {/* Left Column: Event Overview Details */}
-        <div className="rounded-2xl border border-[#E4E8EE] bg-white p-6 shadow-[0_2px_12px_rgba(17,27,51,0.04)]">
-          <h2 className="text-[15px] font-extrabold text-[#111B33] pb-3 border-b border-[#E4E8EE]">
-            Event Information
-          </h2>
-
-          <div className="mt-4 space-y-4 text-[13.5px]">
-            <div>
-              <p className="text-[11.5px] font-bold text-[#8290A5] uppercase tracking-wider">Title</p>
-              <p className="font-bold text-[#111B33] mt-0.5">{event.title}</p>
-            </div>
-
-            <div>
-              <p className="text-[11.5px] font-bold text-[#8290A5] uppercase tracking-wider">Created By</p>
-              <p className="font-medium text-[#111B33] mt-0.5">{creatorName}</p>
-            </div>
-
-            <div>
-              <p className="text-[11.5px] font-bold text-[#8290A5] uppercase tracking-wider">Created Date</p>
-              <p className="font-medium text-[#111B33] mt-0.5 flex items-center gap-1.5">
-                <Calendar size={14} className="text-[#8290A5]" />
-                {createdDate}
-              </p>
-            </div>
-
-            <div>
-              <p className="text-[11.5px] font-bold text-[#8290A5] uppercase tracking-wider">Last Updated</p>
-              <p className="font-medium text-[#111B33] mt-0.5">{updatedDate}</p>
-            </div>
-
-            <div>
-              <p className="text-[11.5px] font-bold text-[#8290A5] uppercase tracking-wider">Status</p>
-              <div className="mt-1">
-                <EventStatusBadge status={event.status} variant="page" />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Right Column: Assigned Team Members */}
-        <div className="lg:col-span-2 rounded-2xl border border-[#E4E8EE] bg-white p-6 shadow-[0_2px_12px_rgba(17,27,51,0.04)] flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between pb-3 border-b border-[#E4E8EE]">
-              <h2 className="text-[15px] font-extrabold text-[#111B33]">Assigned Team</h2>
-              <span className="text-[12.5px] font-bold text-[#1769FF]">
-                {event.teamMembers?.length ?? 0} members
-              </span>
-            </div>
-
-            {!event.teamMembers || event.teamMembers.length === 0 ? (
-              <div className="my-8 text-center">
-                <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-[#F7F9FC] text-[#8290A5] mb-2">
-                  <Users size={20} />
-                </div>
-                <p className="text-[13.5px] font-bold text-[#111B33]">No team members assigned</p>
-                <p className="text-[12.5px] text-[#586982]">
-                  Assign photographers or editors to collaborate on this event.
-                </p>
-              </div>
-            ) : (
-              <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {event.teamMembers.map((member: User | string) => {
-                  const userObj = typeof member === "object" ? (member as User) : null;
-                  const name = userObj ? userObj.name : "Team Member";
-                  const email = userObj ? userObj.email : "";
-
-                  return (
-                    <div
-                      key={userObj?._id || String(member)}
-                      className="flex items-center gap-3 p-3 rounded-xl border border-[#E4E8EE] bg-[#FAFAFA]"
-                    >
-                      <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#1769FF]/10 text-[13px] font-bold text-[#1769FF]">
-                        {name.charAt(0).toUpperCase()}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-[13.5px] font-bold text-[#111B33] truncate leading-tight">
-                          {name}
-                        </p>
-                        {email && <p className="text-[11.5px] text-[#8290A5] truncate">{email}</p>}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          {isAdmin && (
-            <div className="mt-6 pt-4 border-t border-[#E4E8EE] flex justify-end">
-              <button
-                onClick={() => setIsTeamModalOpen(true)}
-                className="flex items-center gap-1.5 text-[13px] font-bold text-[#1769FF] hover:text-[#0F5BE7]"
-              >
-                <UserPlus size={15} />
-                <span>Manage Team Assignments</span>
-              </button>
-            </div>
-          )}
-        </div>
+        </section>
       </div>
 
       {/* ── Photo Workspace + Gallery Workspace ── */}

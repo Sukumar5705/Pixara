@@ -1,43 +1,32 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  LayoutGrid,
-  ExternalLink,
-  Copy,
-  Check,
-  Globe,
-  AlertCircle,
-  PowerOff,
-  ArrowRight,
-} from "lucide-react";
+import { ExternalLink, Copy, Check, RefreshCw } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { eventsApi } from "../../api/events";
 import { galleriesApi } from "../../api/galleries";
+import { useEventPhotos } from "../../hooks/photos/useEventPhotos";
+import { SectionHeader } from "../../components/ui/SectionHeader";
+import { Button } from "../../components/ui/Button";
 import type { Event } from "../../types/event";
 import type { GalleryCredentials } from "../../api/galleries";
 
-// ─── Per-event gallery card ───────────────────────────────────────────────────
+const fmtDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }).toUpperCase();
 
-interface GalleryCardProps {
-  event: Event;
-}
-
-const GalleryCard: React.FC<GalleryCardProps> = ({ event }) => {
+/** One row of the gallery index. Each row loads its own gallery status. */
+const GalleryRow: React.FC<{ event: Event }> = ({ event }) => {
   const [copied, setCopied] = useState(false);
-
-  const {
-    data: gallery,
-    isLoading,
-    isError,
-    error,
-  } = useQuery<GalleryCredentials>({
+  const { data: photos } = useEventPhotos(event._id);
+  const { data: gallery, isLoading, isError, error } = useQuery<GalleryCredentials>({
     queryKey: ["gallery-credentials", event._id],
     queryFn: () => galleriesApi.getGalleryCredentials(event._id),
-    retry: false, // 404 = not published — don't retry
+    retry: false, // 404 = not published
   });
 
   const httpStatus = (error as { response?: { status?: number } })?.response?.status;
   const notPublished = isError && httpStatus === 404;
+  const failed = isError && !notPublished;
+  const cover = photos?.find((p) => p.isSelected) ?? photos?.[0];
 
   const handleCopy = () => {
     if (!gallery?.url) return;
@@ -47,227 +36,129 @@ const GalleryCard: React.FC<GalleryCardProps> = ({ event }) => {
     });
   };
 
-  const publishedDate = gallery?.publishedAt
-    ? new Date(gallery.publishedAt).toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      })
-    : null;
+  let state: { label: string; cls: string };
+  if (isLoading) state = { label: "…", cls: "text-ink-muted" };
+  else if (gallery) state = gallery.isActive ? { label: "ACTIVE", cls: "text-success" } : { label: "INACTIVE", cls: "text-warning" };
+  else if (notPublished) state = { label: "NOT PUBLISHED", cls: "text-ink-muted" };
+  else state = { label: "UNAVAILABLE", cls: "text-danger" };
 
   return (
-    <div className="rounded-2xl border border-[#E4E8EE] bg-white shadow-[0_2px_8px_rgba(17,27,51,0.04)] overflow-hidden">
-      {/* Color band */}
-      <div className="h-1.5 w-full bg-gradient-to-r from-[#1769FF] to-[#0F2D53]" />
-
-      <div className="p-5">
-        {/* Event info */}
-        <div className="flex items-start justify-between gap-3 mb-4">
-          <div className="min-w-0 flex-1">
-            <Link
-              to={`/app/events/${event._id}`}
-              className="text-[14.5px] font-extrabold text-[#111B33] hover:text-[#1769FF] transition-colors truncate block"
-            >
+    <tr className="hover:bg-surface">
+      <td className="px-4 py-2.5">
+        <div className="flex items-center gap-3">
+          <div className="h-9 w-12 shrink-0 overflow-hidden border border-line bg-gridcell">
+            {cover && <img src={cover.url} alt="" loading="lazy" className="h-full w-full object-cover" />}
+          </div>
+          <div className="min-w-0">
+            <Link to={`/app/events/${event._id}`} className="block truncate text-[13px] font-medium hover:text-primary">
               {event.title}
             </Link>
-            {event.description && (
-              <p className="text-[12px] text-[#8290A5] mt-0.5 truncate">{event.description}</p>
-            )}
+            <span className="meta">EVT_{event._id.slice(-4).toUpperCase()}</span>
           </div>
-          {/* Status badge */}
-          {isLoading && (
-            <div className="h-5 w-16 rounded-full bg-[#E4E8EE] animate-pulse shrink-0" />
-          )}
-          {gallery && (
-            <span
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold shrink-0 ${
-                gallery.isActive
-                  ? "bg-[#EDFBF4] text-[#20A66A]"
-                  : "bg-[#FEF9EC] text-amber-700"
-              }`}
-            >
-              {gallery.isActive ? (
-                <>
-                  <Globe size={10} /> Live
-                </>
-              ) : (
-                <>
-                  <PowerOff size={10} /> Inactive
-                </>
-              )}
-            </span>
-          )}
-          {notPublished && (
-            <span className="inline-flex items-center rounded-full bg-[#F1F4F9] px-2.5 py-0.5 text-[11px] font-bold text-[#8290A5] shrink-0">
-              Not published
-            </span>
-          )}
         </div>
-
-        {/* Gallery details */}
-        {gallery && (
-          <div className="space-y-2.5">
-            {publishedDate && (
-              <p className="text-[12px] text-[#8290A5]">Published {publishedDate}</p>
-            )}
-
-            {/* URL row */}
-            <div className="flex items-center gap-2 rounded-xl bg-[#F7F9FC] border border-[#E4E8EE] px-3 py-2">
-              <p className="flex-1 text-[12px] text-[#586982] truncate font-mono">
-                {gallery.url}
-              </p>
-              <div className="flex items-center gap-1 shrink-0">
-                <a
-                  href={gallery.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Open gallery"
-                  className="flex h-7 w-7 items-center justify-center rounded-lg text-[#586982] hover:text-[#1769FF] hover:bg-white transition-colors"
-                >
-                  <ExternalLink size={13} />
-                </a>
-                <button
-                  onClick={handleCopy}
-                  aria-label="Copy gallery link"
-                  className={`flex h-7 w-7 items-center justify-center rounded-lg transition-colors ${
-                    copied
-                      ? "text-[#20A66A]"
-                      : "text-[#586982] hover:text-[#1769FF] hover:bg-white"
-                  }`}
-                >
-                  {copied ? <Check size={13} /> : <Copy size={13} />}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Not published */}
-        {notPublished && (
-          <p className="text-[12.5px] text-[#8290A5]">
-            No gallery has been published for this event yet.
-          </p>
-        )}
-
-        {/* Error (non-404) */}
-        {isError && !notPublished && (
-          <p className="text-[12.5px] text-[#DC4C4C]">Could not load gallery status.</p>
-        )}
-
-        {/* Footer link */}
-        <div className="mt-4 pt-3 border-t border-[#F1F4F9]">
+      </td>
+      <td className="px-4 py-2.5 font-mono text-[12px] text-primary">
+        {gallery ? `/gallery/${gallery.slug}` : <span className="text-ink-muted">–</span>}
+      </td>
+      <td className="px-4 py-2.5 font-mono text-[12px] tabular-nums text-ink-secondary">
+        {gallery ? fmtDate(gallery.publishedAt) : "–"}
+      </td>
+      <td className="px-4 py-2.5 text-right font-mono text-[12px] tabular-nums">{photos ? photos.length : "–"}</td>
+      <td className={`px-4 py-2.5 font-mono text-[11px] ${state.cls}`}>{state.label}</td>
+      <td className="px-4 py-2.5">
+        <div className="flex items-center justify-end gap-1">
+          {gallery && (
+            <>
+              <a
+                href={gallery.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Open ${event.title} gallery`}
+                className="flex h-7 w-7 items-center justify-center rounded-sm text-ink-secondary hover:bg-gridcell hover:text-primary"
+              >
+                <ExternalLink size={14} />
+              </a>
+              <button
+                onClick={handleCopy}
+                aria-label="Copy gallery link"
+                className={`flex h-7 w-7 items-center justify-center rounded-sm hover:bg-gridcell ${copied ? "text-success" : "text-ink-secondary hover:text-primary"}`}
+              >
+                {copied ? <Check size={14} /> : <Copy size={14} />}
+              </button>
+            </>
+          )}
           <Link
             to={`/app/events/${event._id}`}
-            className="inline-flex items-center gap-1 text-[12.5px] font-bold text-[#1769FF] hover:text-[#0F5BE7] transition-colors"
+            className="ml-1 font-mono text-[11px] font-medium uppercase text-primary hover:underline"
           >
-            Manage event <ArrowRight size={13} />
+            {gallery ? "Manage" : failed ? "Open" : "Publish"}
           </Link>
         </div>
-      </div>
-    </div>
+      </td>
+    </tr>
   );
 };
 
-// ─── Skeleton card ────────────────────────────────────────────────────────────
-
-const SkeletonCard: React.FC = () => (
-  <div className="rounded-2xl border border-[#E4E8EE] bg-white overflow-hidden animate-pulse">
-    <div className="h-1.5 bg-[#E4E8EE]" />
-    <div className="p-5 space-y-3">
-      <div className="h-5 w-40 rounded bg-[#E4E8EE]" />
-      <div className="h-3 w-28 rounded bg-[#E4E8EE]" />
-      <div className="h-9 w-full rounded-xl bg-[#E4E8EE]" />
-    </div>
-  </div>
-);
-
-// ─── Main Page ────────────────────────────────────────────────────────────────
-
 const GalleriesPage: React.FC = () => {
-  const {
-    data: events,
-    isLoading,
-    isError,
-    refetch,
-  } = useQuery<Event[]>({
+  const { data: events, isLoading, isError, refetch } = useQuery<Event[]>({
     queryKey: ["events"],
     queryFn: eventsApi.getEvents,
   });
-
-  // Show all events — each card's query determines whether a gallery exists
   const allEvents = events ?? [];
 
   return (
-    <div className="p-6 xl:p-8">
-      {/* Header */}
-      <div className="mb-7">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-[#8290A5]">Admin</p>
-        <h1 className="mt-0.5 text-[26px] font-extrabold tracking-tight text-[#111B33]">
-          Published Galleries
-        </h1>
-        <p className="mt-1 text-[14px] text-[#586982]">
-          Customer-ready galleries for your events. Share the link and PIN with your clients.
-        </p>
-      </div>
+    <div className="space-y-5 p-4 sm:p-6 lg:p-8">
+      <SectionHeader title="Gallery index" meta={isLoading ? "–" : `${allEvents.length} EVENTS · PIN-PROTECTED`} />
 
-      {/* Loading */}
-      {isLoading && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)}
-        </div>
-      )}
-
-      {/* Error */}
       {isError && (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#E4E8EE] bg-white py-14 text-center">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-red-100 text-red-500 mb-3">
-            <AlertCircle size={22} />
-          </div>
-          <p className="text-[14px] font-bold text-[#111B33]">Unable to load events</p>
-          <p className="text-[12.5px] text-[#586982] mt-1 mb-4">
-            Something went wrong loading event data.
-          </p>
-          <button
-            onClick={() => refetch()}
-            className="flex items-center gap-1.5 rounded-xl border border-[#E4E8EE] bg-white px-4 py-2 text-[13px] font-bold text-[#111B33] hover:bg-[#F7F9FC]"
-          >
-            Try Again
-          </button>
+        <div className="border border-line p-8">
+          <p className="text-[14px] font-semibold">Events didn't load.</p>
+          <p className="mt-1 text-[13px] text-ink-secondary">Gallery status comes from your events. Try again.</p>
+          <Button variant="quiet" size="sm" fullWidth={false} className="mt-4" onClick={() => refetch()}>
+            <RefreshCw size={13} /> Try again
+          </Button>
         </div>
       )}
 
-      {/* Empty */}
-      {!isLoading && !isError && allEvents.length === 0 && (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#E4E8EE] bg-white py-16 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F1F4F9] text-[#8290A5] mb-4">
-            <LayoutGrid size={22} />
-          </div>
-          <p className="text-[14.5px] font-bold text-[#111B33]">No galleries published yet</p>
-          <p className="text-[13px] text-[#586982] mt-1 mb-5 max-w-[300px]">
-            Select photos in an event and publish a gallery to share with your customer.
-          </p>
-          <Link
-            to="/app/events"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#1769FF] px-5 py-2.5 text-[13.5px] font-bold text-white hover:bg-[#0F5BE7] transition-colors"
-          >
-            Go to Events <ArrowRight size={14} />
-          </Link>
+      {!isError && (
+        <div className="overflow-x-auto rounded-sm border border-line">
+          <table className="w-full min-w-[760px] border-collapse text-left">
+            <thead className="border-b border-line bg-gridcell font-mono text-[10px] uppercase text-ink-secondary">
+              <tr>
+                <th className="px-4 py-2 font-medium">Event</th>
+                <th className="px-4 py-2 font-medium">Slug</th>
+                <th className="px-4 py-2 font-medium">Published</th>
+                <th className="px-4 py-2 text-right font-medium">Photos</th>
+                <th className="px-4 py-2 font-medium">State</th>
+                <th className="px-4 py-2" aria-label="Actions" />
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {isLoading &&
+                [0, 1, 2, 3].map((i) => (
+                  <tr key={i}>
+                    <td colSpan={6} className="px-4 py-3"><div className="h-9 animate-pulse bg-gridcell" /></td>
+                  </tr>
+                ))}
+              {!isLoading && allEvents.map((event) => <GalleryRow key={event._id} event={event} />)}
+            </tbody>
+          </table>
+          {!isLoading && allEvents.length === 0 && (
+            <div className="px-4 py-12 text-center">
+              <p className="text-[14px] font-semibold">No events to publish yet</p>
+              <p className="mx-auto mt-1 max-w-sm text-[13px] text-ink-secondary">
+                Select photos in an event, then publish it as a gallery for your client.
+              </p>
+              <Link to="/app/events" className="mt-4 inline-block font-mono text-[11px] font-medium uppercase text-primary hover:underline">
+                Go to events →
+              </Link>
+            </div>
+          )}
         </div>
       )}
-
-      {/* Gallery grid */}
-      {!isLoading && !isError && allEvents.length > 0 && (
-        <>
-          <p className="mb-4 text-[13px] font-bold text-[#586982]">
-            {allEvents.length} {allEvents.length === 1 ? "event" : "events"}
-          </p>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {allEvents.map((event) => (
-              <GalleryCard key={event._id} event={event} />
-            ))}
-          </div>
-        </>
-      )}
+      <p className="text-[12px] text-ink-muted">
+        PINs are shown once, when a gallery is published. Open an event to publish, republish or deactivate its gallery.
+      </p>
     </div>
   );
 };

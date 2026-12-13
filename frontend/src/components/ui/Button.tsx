@@ -1,63 +1,56 @@
 import React from "react";
-import { ArrowRight } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { cn } from "../../utils/cn";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   isLoading?: boolean;
   loadingText?: string;
+  variant?: "primary" | "ink" | "quiet" | "danger";
+  /** md: forms and dialogs. sm: compact toolbar action (caps). */
+  size?: "md" | "sm";
+  fullWidth?: boolean;
 }
+
+const variants = {
+  primary: "bg-primary text-white hover:bg-primary-hover active:bg-primary-hover",
+  ink: "bg-ink text-white hover:bg-ink-soft",
+  quiet: "border border-line bg-canvas text-ink hover:bg-gridcell",
+  danger: "bg-danger text-white hover:bg-danger/90",
+};
+
+const sizes = {
+  md: "h-10 px-4 text-[13px] font-semibold",
+  sm: "h-8 px-3.5 text-[12px] font-semibold uppercase tracking-wider",
+};
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   (
-    { className = "", children, isLoading, loadingText, disabled, ...props },
+    { className, children, isLoading, loadingText, disabled, variant = "primary", size = "md", fullWidth = true, ...props },
     ref
-  ) => {
-    return (
-      <button
-        ref={ref}
-        disabled={isLoading || disabled}
-        style={{
-          background: isLoading || disabled ? undefined : "#1769FF",
-          boxShadow: "0 4px 20px rgba(23,105,255,0.30)",
-        }}
-        className={`group relative flex h-[44px] w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#1769FF] px-6 text-[14px] font-bold text-white transition-all duration-200 hover:bg-[#0F5BE7] hover:-translate-y-px active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
-        {...props}
-      >
-        {isLoading ? (
-          <>
-            <svg
-              className="h-4 w-4 animate-spin"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-            >
-              <circle
-                className="opacity-25"
-                cx="12"
-                cy="12"
-                r="10"
-                stroke="currentColor"
-                strokeWidth="4"
-              />
-              <path
-                className="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-              />
-            </svg>
-            <span>{loadingText ?? "Loading..."}</span>
-          </>
-        ) : (
-          <>
-            <span>{children}</span>
-            <ArrowRight
-              size={16}
-              className="transition-transform duration-200 group-hover:translate-x-1"
-            />
-          </>
-        )}
-      </button>
-    );
-  }
+  ) => (
+    <button
+      ref={ref}
+      disabled={isLoading || disabled}
+      className={cn(
+        "inline-flex items-center justify-center gap-1.5 rounded-sm transition-colors duration-100",
+        "disabled:cursor-not-allowed disabled:opacity-50",
+        fullWidth && size === "md" ? "w-full" : "",
+        sizes[size],
+        variants[variant],
+        className
+      )}
+      {...props}
+    >
+      {isLoading ? (
+        <>
+          <Loader2 size={15} className="animate-spin" />
+          <span>{loadingText ?? "Loading…"}</span>
+        </>
+      ) : (
+        children
+      )}
+    </button>
+  )
 );
 
 Button.displayName = "Button";

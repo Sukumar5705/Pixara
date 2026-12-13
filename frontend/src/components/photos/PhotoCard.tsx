@@ -59,16 +59,14 @@ export const PhotoCard: React.FC<PhotoCardProps> = ({
       aria-label={`Photo: ${photo.originalName}`}
       onClick={handleCardClick}
       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") onClick(index); }}
-      className={`group relative aspect-square cursor-pointer overflow-hidden rounded-[13px] bg-[#E4E8EE] transition-all duration-150 ${
-        photo.isSelected
-          ? "ring-2 ring-[#1769FF] ring-offset-1"
-          : "ring-0"
+      className={`group relative aspect-[4/3] cursor-pointer overflow-hidden rounded-sm border bg-gridcell transition-colors duration-100 ${
+        photo.isSelected ? "border-primary outline outline-2 -outline-offset-2 outline-primary" : "border-line hover:border-ink"
       }`}
     >
       {/* ── Image ─────────────────────────────────────────── */}
       {imgError ? (
-        <div className="flex h-full w-full items-center justify-center bg-[#F1F4F9]">
-          <span className="text-[11px] text-[#8290A5] font-medium text-center px-2">
+        <div className="flex h-full w-full items-center justify-center bg-gridcell">
+          <span className="text-[11px] text-ink-muted font-medium text-center px-2">
             {photo.originalName}
           </span>
         </div>
@@ -92,10 +90,10 @@ export const PhotoCard: React.FC<PhotoCardProps> = ({
             onToggleSelect(photo);
           }}
           aria-label={photo.isSelected ? "Deselect photo" : "Select photo"}
-          className={`absolute left-2 top-2 z-10 flex h-6 w-6 items-center justify-center rounded-md border-2 transition-all duration-150 ${
+          className={`absolute left-2 top-2 z-10 flex h-6 w-6 items-center justify-center rounded-sm border transition-colors duration-100 ${
             photo.isSelected
-              ? "border-[#1769FF] bg-[#1769FF] opacity-100"
-              : "border-white/70 bg-black/20 opacity-0 group-hover:opacity-100 backdrop-blur-sm"
+              ? "border-primary bg-primary opacity-100"
+              : "border-ink bg-canvas opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
           }`}
         >
           {photo.isSelected && <Check size={13} strokeWidth={3} className="text-white" />}
@@ -104,17 +102,17 @@ export const PhotoCard: React.FC<PhotoCardProps> = ({
 
       {/* ── Selected badge (always visible when selected) ── */}
       {photo.isSelected && (
-        <div className="absolute top-2 right-2 z-10 rounded-md bg-[#1769FF] px-1.5 py-0.5 text-[10px] font-bold text-white shadow">
-          ✓
+        <div className="absolute right-2 top-2 z-10 border border-primary/30 bg-primary-soft px-1.5 py-0.5 font-mono text-[10px] text-primary">
+          SELECTED
         </div>
       )}
 
       {/* ── Hover overlay with filename + delete ─────────── */}
-      <div className="absolute inset-0 z-[5] flex flex-col justify-end bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity duration-150 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto">
-        <div className="flex items-end justify-between p-2.5 gap-2">
+      <div className="absolute inset-0 z-[5] flex flex-col justify-end opacity-0 transition-opacity duration-150 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto">
+        <div className="flex items-end justify-between gap-2 bg-ink/75 p-2">
           {/* Filename + uploader */}
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[11.5px] font-semibold text-white leading-tight">
+            <p className="truncate font-mono text-[11px] text-white leading-tight">
               {photo.originalName}
             </p>
             {uploaderName && isAdmin && (
@@ -133,7 +131,7 @@ export const PhotoCard: React.FC<PhotoCardProps> = ({
                 onDelete(photo);
               }}
               aria-label={`Delete ${photo.originalName}`}
-              className="shrink-0 flex h-7 w-7 items-center justify-center rounded-lg bg-red-600/90 text-white hover:bg-red-700 transition-colors"
+              className="shrink-0 flex h-7 w-7 items-center justify-center rounded-sm bg-danger text-white hover:bg-danger/90 transition-colors"
             >
               <Trash2 size={13} />
             </button>

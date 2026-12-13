@@ -77,13 +77,13 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
       <button
         onClick={onClose}
         aria-label="Close lightbox"
-        className="absolute top-4 right-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-sm hover:bg-white/20 transition-colors"
+        className="absolute top-4 right-4 z-10 flex h-10 w-10 items-center justify-center rounded-sm bg-white/10 text-white hover:bg-white/20 transition-colors"
       >
         <X size={20} />
       </button>
 
       {/* Counter */}
-      <div className="absolute top-4 left-1/2 -translate-x-1/2 z-10 rounded-full bg-black/40 px-4 py-1.5 text-[12px] font-bold text-white/80 backdrop-blur-sm">
+      <div className="absolute top-4 left-1/2 -translate-x-1/2 z-10 rounded-sm bg-ink/50 px-4 py-1.5 text-[12px] font-semibold text-white/80">
         {currentIndex + 1} / {photos.length}
       </div>
 
@@ -92,7 +92,7 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
         <button
           onClick={(e) => { e.stopPropagation(); onPrev(); }}
           aria-label="Previous photo"
-          className="absolute left-4 top-1/2 -translate-y-1/2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-sm hover:bg-white/20 transition-colors"
+          className="absolute left-4 top-1/2 -translate-y-1/2 z-10 flex h-10 w-11 items-center justify-center rounded-sm bg-white/10 text-white hover:bg-white/20 transition-colors"
         >
           <ChevronLeft size={22} />
         </button>
@@ -103,7 +103,7 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
         <button
           onClick={(e) => { e.stopPropagation(); onNext(); }}
           aria-label="Next photo"
-          className="absolute right-4 top-1/2 -translate-y-1/2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-sm hover:bg-white/20 transition-colors"
+          className="absolute right-4 top-1/2 -translate-y-1/2 z-10 flex h-10 w-11 items-center justify-center rounded-sm bg-white/10 text-white hover:bg-white/20 transition-colors"
         >
           <ChevronRight size={22} />
         </button>
@@ -115,7 +115,7 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
           key={photo._id}
           src={photo.url}
           alt={photo.originalName}
-          className="max-h-[78vh] max-w-[88vw] w-auto h-auto object-contain rounded-[12px] shadow-[0_8px_40px_rgba(0,0,0,0.6)]"
+          className="max-h-[78vh] max-w-[88vw] w-auto h-auto object-contain  "
           draggable={false}
         />
 

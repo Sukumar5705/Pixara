@@ -80,22 +80,22 @@ export const EditEventModal: React.FC<EditEventModalProps> = ({ isOpen, onClose,
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/45 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-ink/50 transition-opacity"
         onClick={onClose}
       />
 
       {/* Modal Content */}
-      <div className="relative w-full max-w-[520px] rounded-[24px] bg-white p-6 sm:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.16)] transition-all animate-fade-up">
-        <div className="flex items-start justify-between pb-4 border-b border-[#E4E8EE]">
+      <div className="relative w-full max-w-[520px] rounded-lg shadow-[0_8px_32px_rgba(9,9,11,0.16)] bg-canvas p-6 sm:p-8  transition-all animate-fade-up">
+        <div className="flex items-start justify-between pb-4 border-b border-line">
           <div>
-            <h2 className="text-[20px] font-extrabold text-[#111B33]">Edit Event</h2>
-            <p className="text-[13px] text-[#586982] mt-0.5">
+            <h2 className="text-[20px] font-semibold text-ink">Edit Event</h2>
+            <p className="text-[13px] text-ink-secondary mt-0.5">
               Update details for {event.title}
             </p>
           </div>
           <button
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-xl text-[#8290A5] hover:bg-[#F1F4F9] hover:text-[#111B33] transition-colors"
+            className="flex h-8 w-8 items-center justify-center rounded-sm text-ink-muted hover:bg-gridcell hover:text-ink transition-colors"
             aria-label="Close modal"
           >
             <X size={18} />
@@ -104,40 +104,40 @@ export const EditEventModal: React.FC<EditEventModalProps> = ({ isOpen, onClose,
 
         <form onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-4">
           {updateEventMutation.isError && (
-            <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-[13px] text-red-600">
+            <div className="rounded-sm border border-danger/30 bg-danger-soft p-3 text-[13px] text-danger">
               {(updateEventMutation.error as Error)?.message || "Unable to update event."}
             </div>
           )}
 
           <div>
-            <label className="block text-[13px] font-bold text-[#111B33] mb-1.5">
-              Event Title <span className="text-red-500">*</span>
+            <label className="block text-[13px] font-semibold text-ink mb-1.5">
+              Event Title <span className="text-danger">*</span>
             </label>
             <input
               {...register("title")}
               type="text"
-              className={`w-full h-[48px] rounded-xl border bg-white px-4 text-[14px] font-medium text-[#111B33] outline-none transition-all placeholder:text-[#A1A1AA] focus:border-[#1769FF] focus:ring-3 focus:ring-[#1769FF]/12 ${errors.title ? "border-red-500" : "border-[#E4E8EE]"
+              className={`w-full h-[48px] rounded-sm border bg-canvas px-4 text-[14px] font-medium text-ink outline-none transition-all placeholder:text-ink-muted focus:border-primary focus:ring-3 focus:ring-primary/12 ${errors.title ? "border-danger" : "border-line"
                 }`}
             />
             {errors.title && (
-              <p className="mt-1 text-[12px] font-semibold text-red-500">{errors.title.message}</p>
+              <p className="mt-1 text-[12px] font-semibold text-danger">{errors.title.message}</p>
             )}
           </div>
 
           <div>
-            <label className="block text-[13px] font-bold text-[#111B33] mb-1.5">Description</label>
+            <label className="block text-[13px] font-semibold text-ink mb-1.5">Description</label>
             <textarea
               {...register("description")}
               rows={3}
-              className="w-full rounded-xl border border-[#E4E8EE] bg-white p-3 text-[14px] font-medium text-[#111B33] outline-none transition-all placeholder:text-[#A1A1AA] focus:border-[#1769FF] focus:ring-3 focus:ring-[#1769FF]/12"
+              className="w-full rounded-sm border border-line bg-canvas p-3 text-[14px] font-medium text-ink outline-none transition-all placeholder:text-ink-muted focus:border-primary focus:ring-3 focus:ring-primary/12"
             />
           </div>
 
           <div>
-            <label className="block text-[13px] font-bold text-[#111B33] mb-1.5">Status</label>
+            <label className="block text-[13px] font-semibold text-ink mb-1.5">Status</label>
             <select
               {...register("status")}
-              className="w-full h-[48px] rounded-xl border border-[#E4E8EE] bg-white px-4 text-[14px] font-medium text-[#111B33] outline-none transition-all focus:border-[#1769FF] focus:ring-3 focus:ring-[#1769FF]/12"
+              className="w-full h-[48px] rounded-sm border border-line bg-canvas px-4 text-[14px] font-medium text-ink outline-none transition-all focus:border-primary focus:ring-3 focus:ring-primary/12"
             >
               <option value="draft">Draft</option>
               <option value="active">Active</option>
@@ -145,11 +145,11 @@ export const EditEventModal: React.FC<EditEventModalProps> = ({ isOpen, onClose,
             </select>
           </div>
 
-          <div className="pt-4 border-t border-[#E4E8EE] flex items-center justify-end gap-3">
+          <div className="pt-4 border-t border-line flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={onClose}
-              className="h-[44px] px-5 rounded-xl text-[14px] font-bold text-[#586982] hover:bg-[#F4F4F5] transition-colors"
+              className="h-10 px-5 rounded-sm text-[14px] font-semibold text-ink-secondary hover:bg-gridcell transition-colors"
             >
               Cancel
             </button>

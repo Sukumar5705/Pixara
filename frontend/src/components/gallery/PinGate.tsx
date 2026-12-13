@@ -1,5 +1,6 @@
 import React, { useRef, useState, useCallback, useEffect } from "react";
-import { LockKeyhole, ArrowRight, AlertCircle, Loader2 } from "lucide-react";
+import { LockKeyhole, AlertCircle, Loader2 } from "lucide-react";
+import { Logo } from "../brand/Logo";
 
 const PIN_LENGTH = 6;
 
@@ -103,160 +104,101 @@ const PinGate: React.FC<PinGateProps> = ({ apiError, isLoading, onSubmit }) => {
   const isWrongPin = apiError?.toLowerCase().includes("incorrect") ||
     apiError?.toLowerCase().includes("pin");
 
+  const errorBox = (title: string, body: string, live = true) => (
+    <div
+      className="mb-5 border border-danger/30 bg-danger-soft p-3"
+      {...(live ? { role: "alert", "aria-live": "assertive" as const } : {})}
+    >
+      <p className="flex items-center gap-2 text-[13px] font-semibold text-danger">
+        <AlertCircle size={14} className="shrink-0" />
+        {title}
+      </p>
+      <p className="mt-1 text-[12px] leading-relaxed text-ink-secondary">{body}</p>
+    </div>
+  );
+
   return (
-    <div className="min-h-screen bg-[#F7F9FC] flex flex-col">
-      {/* ── Minimal header ───────────────────────────────────────────────── */}
-      <header className="px-6 py-5 flex items-center gap-2">
-        <div className="flex h-7 w-7 items-center justify-center">
-          <img src="/image.png" alt="Pixara" className="h-full w-full object-contain" />
-        </div>
-        <span className="text-[15px] font-extrabold tracking-tight text-[#111B33]">
-          Pixara
-        </span>
+    <div className="flex min-h-screen flex-col bg-surface">
+      <header className="flex h-14 items-center justify-between border-b border-line bg-canvas px-4 sm:px-8">
+        <Logo />
+        <p className="flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase text-ink-muted">
+          <LockKeyhole size={13} /> Private gallery
+        </p>
       </header>
 
-      {/* ── Pin card ─────────────────────────────────────────────────────── */}
-      <main className="flex-1 flex items-center justify-center px-4 py-12">
-        <div
-          className="w-full max-w-[420px] bg-white rounded-2xl border border-[#E4E8EE] px-8 py-10 animate-fade-up"
-          style={{ boxShadow: "0 1px 4px 0 rgba(17,27,51,0.06), 0 4px 20px 0 rgba(17,27,51,0.04)" }}
-        >
-          {/* Lock icon */}
-          <div className="flex justify-center mb-5">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EEF4FF]">
-              <LockKeyhole size={22} className="text-[#1769FF]" strokeWidth={2} />
-            </div>
+      <main className="flex flex-1 items-center justify-center px-4 py-12">
+        <div className="w-full max-w-[420px] border border-line bg-canvas">
+          <div className="border-b border-line bg-surface px-5 py-2.5">
+            <span className="label">Access required</span>
           </div>
 
-          {/* Eyebrow + title */}
-          <div className="text-center mb-6">
-            <p className="text-[10px] font-bold tracking-[0.12em] uppercase text-[#8290A5] mb-1">
-              Private Gallery
+          <div className="p-5 sm:p-6">
+            <h1 className="font-display text-[24px] font-bold leading-tight tracking-tight">Enter your access PIN</h1>
+            <p className="mt-2 text-[13px] leading-relaxed text-ink-secondary">
+              Your photographer sent a 6-digit PIN with the gallery link. Type it below to open the gallery.
             </p>
-            <h1 className="text-[20px] font-extrabold tracking-tight text-[#111B33]">
-              Enter your access PIN
-            </h1>
-            <p className="mt-2 text-[13.5px] text-[#586982] leading-relaxed">
-              This gallery is protected. Enter the PIN provided by your photographer.
-            </p>
-          </div>
 
-          {/* ── Error state: gallery not found / inactive ──────────────── */}
-          {isNotFound && (
-            <div className="mb-5 flex items-start gap-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] px-4 py-3">
-              <AlertCircle size={15} className="text-[#DC2626] shrink-0 mt-0.5" />
-              <div>
-                <p className="text-[13px] font-bold text-[#DC2626]">Gallery unavailable</p>
-                <p className="text-[12.5px] text-[#DC2626]/80 mt-0.5">
-                  This gallery link is invalid or has been deactivated by the photographer.
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* ── Error state: wrong PIN ─────────────────────────────────── */}
-          {isWrongPin && (
-            <div
-              className="mb-5 flex items-start gap-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] px-4 py-3"
-              role="alert"
-              aria-live="assertive"
-            >
-              <AlertCircle size={15} className="text-[#DC2626] shrink-0 mt-0.5" />
-              <div>
-                <p className="text-[13px] font-bold text-[#DC2626]">Incorrect PIN</p>
-                <p className="text-[12.5px] text-[#DC2626]/80 mt-0.5">
-                  Please check the PIN provided with your gallery link and try again.
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* ── Network/server error (generic) ────────────────────────── */}
-          {apiError && !isNotFound && !isWrongPin && (
-            <div
-              className="mb-5 flex items-start gap-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] px-4 py-3"
-              role="alert"
-              aria-live="assertive"
-            >
-              <AlertCircle size={15} className="text-[#DC2626] shrink-0 mt-0.5" />
-              <div>
-                <p className="text-[13px] font-bold text-[#DC2626]">Something went wrong</p>
-                <p className="text-[12.5px] text-[#DC2626]/80 mt-0.5">
-                  We couldn't reach the server. Please check your connection and try again.
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* ── PIN inputs ────────────────────────────────────────────── */}
-          {!isNotFound && (
-            <>
-              <div
-                className="flex items-center justify-center gap-2 mb-6"
-                role="group"
-                aria-label="6-digit PIN input"
-              >
-                {digits.map((digit, i) => (
-                  <input
-                    key={i}
-                    ref={(el) => { inputRefs.current[i] = el; }}
-                    id={`pin-digit-${i}`}
-                    type="text"
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    maxLength={6} /* allow paste of full PIN into first cell */
-                    value={digit}
-                    aria-label={`PIN digit ${i + 1}`}
-                    autoComplete="off"
-                    autoFocus={i === 0}
-                    disabled={isLoading}
-                    onChange={(e) => handleChange(e, i)}
-                    onKeyDown={(e) => handleKeyDown(e, i)}
-                    className={[
-                      "h-12 w-11 rounded-xl border text-center text-[18px] font-bold caret-transparent",
-                      "text-[#111B33] transition-all outline-none",
-                      "focus:border-[#1769FF] focus:ring-2 focus:ring-[#1769FF]/20",
-                      digit
-                        ? "border-[#1769FF] bg-[#EEF4FF]"
-                        : "border-[#E4E8EE] bg-[#F7F9FC]",
-                      isLoading ? "opacity-50 cursor-not-allowed" : "",
-                    ].join(" ")}
-                  />
-                ))}
-              </div>
-
-              <button
-                onClick={handleSubmit}
-                disabled={!pinComplete || isLoading}
-                className={[
-                  "w-full flex items-center justify-center gap-2 h-11 rounded-xl text-[14px] font-bold transition-all",
-                  pinComplete && !isLoading
-                    ? "bg-[#1769FF] text-white hover:bg-[#0F5BE7] active:bg-[#0E52D1]"
-                    : "bg-[#E4E8EE] text-[#8290A5] cursor-not-allowed",
-                ].join(" ")}
-                aria-busy={isLoading}
-              >
-                {isLoading ? (
-                  <>
-                    <Loader2 size={15} className="animate-spin" />
-                    <span>Verifying…</span>
-                  </>
-                ) : (
-                  <>
-                    <span>Unlock Gallery</span>
-                    <ArrowRight size={15} />
-                  </>
+            <div className="mt-6">
+              {isNotFound &&
+                errorBox(
+                  "Gallery unavailable",
+                  "This link is invalid or the photographer has turned the gallery off. Ask them for a new link.",
+                  false
                 )}
-              </button>
-            </>
-          )}
+              {isWrongPin && errorBox("Incorrect PIN", "Check the PIN that came with your link and try again.")}
+              {apiError && !isNotFound && !isWrongPin &&
+                errorBox("Something went wrong", "We couldn't reach the server. Check your connection and try again.")}
+
+              {!isNotFound && (
+                <>
+                  <div className="mb-5 flex items-center gap-2" role="group" aria-label="6-digit PIN input">
+                    {digits.map((digit, i) => (
+                      <input
+                        key={i}
+                        ref={(el) => { inputRefs.current[i] = el; }}
+                        id={`pin-digit-${i}`}
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                        maxLength={6}
+                        value={digit}
+                        aria-label={`PIN digit ${i + 1}`}
+                        autoComplete="off"
+                        autoFocus={i === 0}
+                        disabled={isLoading}
+                        onChange={(e) => handleChange(e, i)}
+                        onKeyDown={(e) => handleKeyDown(e, i)}
+                        className={[
+                          "h-12 min-w-0 flex-1 rounded-sm border bg-canvas text-center font-mono text-[20px] font-medium tabular-nums caret-transparent outline-none transition-colors",
+                          "focus:border-primary focus:ring-1 focus:ring-primary",
+                          digit ? "border-ink" : "border-line",
+                          isLoading ? "cursor-not-allowed opacity-50" : "",
+                        ].join(" ")}
+                      />
+                    ))}
+                  </div>
+
+                  <button
+                    onClick={handleSubmit}
+                    disabled={!pinComplete || isLoading}
+                    aria-busy={isLoading}
+                    className="flex h-10 w-full items-center justify-center gap-2 rounded-sm bg-primary text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-gridcell disabled:text-ink-muted"
+                  >
+                    {isLoading ? (
+                      <>
+                        <Loader2 size={15} className="animate-spin" />
+                        <span>Verifying…</span>
+                      </>
+                    ) : (
+                      <span>Unlock gallery</span>
+                    )}
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
         </div>
       </main>
-
-      {/* ── Footer ──────────────────────────────────────────────────────── */}
-      <footer className="py-5 text-center text-[11.5px] text-[#8290A5]">
-        Protected by Pixara &middot; Gallery link is private
-      </footer>
     </div>
   );
 };

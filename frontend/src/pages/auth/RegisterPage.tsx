@@ -3,12 +3,12 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Link, useNavigate } from "react-router-dom";
-import { CheckCircle2, User, Mail, AlertCircle } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { register as registerApi } from "../../api/auth";
 
 import { Input } from "../../components/ui/Input";
 import { Button } from "../../components/ui/Button";
-import { RightPanel } from "./RightPanel";
+import AuthShell from "./AuthShell";
 
 /* ─── Validation ─────────────────────────────────────────── */
 const schema = z
@@ -55,142 +55,76 @@ export default function RegisterPage() {
   /* ── Success state ── */
   if (done) {
     return (
-      <div className="flex min-h-screen w-full bg-[#F6F6F8]">
-        <main className="left-glow flex w-full flex-col items-center justify-center p-6 sm:p-10 lg:w-[45%] lg:p-12">
-          <div className="w-full max-w-[400px] rounded-3xl bg-white p-6 shadow-xl shadow-black/5 sm:p-8">
-            <div className="mb-6 flex justify-center">
-              <Link to="/" className="inline-flex items-center gap-2 text-[22px] font-extrabold tracking-tight text-[#111B33]">
-                <span className="flex h-10 w-10 items-center justify-center">
-                  <img src="/image.png" alt="Pixara" className="h-full w-full object-contain" />
-                </span>
-                <span>Pixara</span>
-              </Link>
-            </div>
-
-            <div className="mt-8 flex flex-col items-center gap-3 rounded-2xl border border-[#E4E8EE] bg-[#FAFAFA] p-8 text-center shadow-sm">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#20A66A]/12">
-                <CheckCircle2 size={24} className="text-[#20A66A]" />
-              </div>
-              <div>
-                <h2 className="text-[17px] font-extrabold text-[#111B33]">
-                  Account created!
-                </h2>
-                <p className="mt-1.5 text-[12.5px] text-[#586982]">
-                  Redirecting you to sign in…
-                </p>
-              </div>
-              <div className="mt-3 w-full">
-                <Button onClick={() => navigate("/login", { replace: true })}>
-                  Sign in now
-                </Button>
-              </div>
-            </div>
-          </div>
-        </main>
-        <RightPanel />
-      </div>
+      <AuthShell>
+        <h1 className="font-display text-[28px] font-bold leading-tight tracking-tight">You're in</h1>
+        <p className="mt-2 text-[13px] leading-relaxed text-ink-secondary">
+          Your account is ready. Taking you to sign in…
+        </p>
+        <div className="mt-8">
+          <Button onClick={() => navigate("/login", { replace: true })}>Sign in now</Button>
+        </div>
+      </AuthShell>
     );
   }
 
   return (
-    <div className="flex min-h-screen w-full bg-[#F6F6F8]">
-      {/* ─── LEFT: Form Area ────────────────────────────── */}
-      <main className="left-glow flex w-full flex-col items-center justify-center p-6 sm:p-10 lg:w-[50%] lg:p-12">
+    <AuthShell>
+      <h1 className="font-display text-[28px] font-bold leading-tight tracking-tight">Create your account</h1>
+      <p className="mt-2 text-[13px] leading-relaxed text-ink-secondary">
+        Set up a workspace for your events, your team and your client galleries.
+      </p>
 
-        {/* Auth Card */}
-        <div className="w-full max-w-[450px] rounded-3xl bg-white p-6 shadow-xl shadow-black/5 sm:p-8">
-
-          {/* Logo */}
-          <div className="mb-6 flex justify-center">
-            <Link to="/" className="inline-flex items-center gap-2 text-[22px] font-extrabold tracking-tight text-[#111B33]">
-              <span className="flex h-10 w-10 items-center justify-center">
-                <img src="/image.png" alt="Pixara" className="h-full w-full object-contain" />
-              </span>
-              <span>Pixara</span>
-            </Link>
-          </div>
-
-          {/* Heading */}
-          <div className="mb-6 text-center">
-            <h1 className="text-[26px] font-extrabold leading-tight tracking-tight sm:text-[28px]">
-              Build your <span className="text-[#1769FF]">workspace.</span>
-            </h1>
-            <p className="mx-auto mt-1.5 max-w-[320px] text-[13px] leading-relaxed text-[#586982]">
-              Create an account to collaborate on events, organize photographs, and prepare customer-ready galleries.
-            </p>
-          </div>
-
-          {apiError && (
-            <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-[#DC4C4C]/30 bg-[#DC4C4C]/10 p-3 text-[13px] font-medium text-[#DC4C4C]">
-              <AlertCircle size={16} className="mt-0.5 shrink-0" />
-              <span>{apiError}</span>
-            </div>
-          )}
-
-          {/* Form */}
-          <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
-            <Input
-              label="Full Name"
-              type="text"
-              autoComplete="name"
-              placeholder="Jane Doe"
-              registration={register("name")}
-              error={errors.name?.message}
-              icon={<User size={16} />}
-            />
-
-            <Input
-              label="Email"
-              type="email"
-              autoComplete="email"
-              placeholder="you@example.com"
-              registration={register("email")}
-              error={errors.email?.message}
-              icon={<Mail size={16} />}
-            />
-
-            <Input
-              label="Password"
-              type="password"
-              autoComplete="new-password"
-              placeholder="Minimum 6 characters"
-              registration={register("password")}
-              error={errors.password?.message}
-            />
-
-            <Input
-              label="Confirm Password"
-              type="password"
-              autoComplete="new-password"
-              placeholder="Repeat your password"
-              registration={register("confirmPassword")}
-              error={errors.confirmPassword?.message}
-            />
-
-            <div className="mt-1">
-              <Button type="submit" isLoading={isSubmitting} loadingText="Creating account...">
-                Create account
-              </Button>
-            </div>
-          </form>
-
-          {/* Login link */}
-          <p className="mt-6 text-center text-[13px] text-[#586982]">
-            Already have an account?{" "}
-            <Link to="/login" className="font-bold text-[#1769FF] hover:text-[#0F5BE7]">
-              Sign In
-            </Link>
-          </p>
+      {apiError && (
+        <div role="alert" className="mt-7 flex items-start gap-2.5 rounded-sm border border-danger/30 bg-danger-soft p-3 text-[13px] font-medium text-danger">
+          <AlertCircle size={16} className="mt-0.5 shrink-0" />
+          <span>{apiError}</span>
         </div>
+      )}
 
-        {/* Footer */}
-        <p className="mt-6 text-center text-[12px] text-[#586982]">
-          © {new Date().getFullYear()} Pixara. All rights reserved.
-        </p>
-      </main>
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-7 flex flex-col gap-4">
+        <Input
+          label="Full name"
+          type="text"
+          autoComplete="name"
+          placeholder="Your name"
+          registration={register("name")}
+          error={errors.name?.message}
+        />
+        <Input
+          label="Email"
+          type="email"
+          autoComplete="email"
+          placeholder="you@studio.com"
+          registration={register("email")}
+          error={errors.email?.message}
+        />
+        <Input
+          label="Password"
+          type="password"
+          autoComplete="new-password"
+          placeholder="At least 6 characters"
+          registration={register("password")}
+          error={errors.password?.message}
+        />
+        <Input
+          label="Confirm password"
+          type="password"
+          autoComplete="new-password"
+          placeholder="Repeat your password"
+          registration={register("confirmPassword")}
+          error={errors.confirmPassword?.message}
+        />
+        <Button type="submit" isLoading={isSubmitting} loadingText="Creating account..." className="mt-1">
+          Create account
+        </Button>
+      </form>
 
-      {/* ─── RIGHT: Marketing Panel ─────────────────────── */}
-      <RightPanel />
-    </div>
+      <p className="mt-7 text-[13px] text-ink-secondary">
+        Already have an account?{" "}
+        <Link to="/login" className="font-semibold text-primary hover:underline">
+          Sign in
+        </Link>
+      </p>
+    </AuthShell>
   );
 }

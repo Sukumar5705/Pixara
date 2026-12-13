@@ -3,13 +3,13 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Link, useNavigate } from "react-router-dom";
-import { Mail, AlertCircle } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { login } from "../../api/auth";
 import { useAuthStore } from "../../store/authStore";
 
 import { Input } from "../../components/ui/Input";
 import { Button } from "../../components/ui/Button";
-import { RightPanel } from "./RightPanel";
+import AuthShell from "./AuthShell";
 
 /* ─── Validation ─────────────────────────────────────────── */
 const schema = z.object({
@@ -46,87 +46,47 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen w-full bg-[#F6F6F8]">
-      {/* ─── LEFT: Form Area ────────────────────────────── */}
-      <main className="left-glow flex w-full flex-col items-center justify-center p-6 sm:p-10 lg:w-[45%] lg:p-12">
+    <AuthShell>
+      <h1 className="font-display text-[28px] font-bold leading-tight tracking-tight">Welcome back</h1>
+      <p className="mt-2 text-[13px] leading-relaxed text-ink-secondary">
+        Sign in to your studio workspace.
+      </p>
 
-        {/* Auth Card */}
-        <div className="w-full max-w-[400px] rounded-3xl bg-white p-6 shadow-xl shadow-black/5 sm:p-8">
-
-          {/* Logo (visible on all screens) */}
-          <div className="mb-6 flex justify-center">
-            <Link to="/" className="inline-flex items-center gap-2 text-[22px] font-extrabold tracking-tight text-[#111B33]">
-              <span className="flex h-10 w-10 items-center justify-center">
-                <img src="/image.png" alt="Pixara" className="h-full w-full object-contain" />
-              </span>
-              <span>Pixara</span>
-            </Link>
-          </div>
-
-          {/* Heading */}
-          <div className="mb-6 text-center">
-            <h1 className="text-[26px] font-extrabold leading-tight tracking-tight sm:text-[28px]">
-              Welcome <span className="text-[#1769FF]">back</span>
-            </h1>
-            <p className="mx-auto mt-1.5 max-w-[320px] text-[13px] leading-relaxed text-[#586982]">
-              Sign in to your account to continue sharing and exploring beautiful moments.
-            </p>
-          </div>
-
-
-
-          {apiError && (
-            <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-[#DC4C4C]/30 bg-[#DC4C4C]/10 p-3 text-[13px] font-medium text-[#DC4C4C]">
-              <AlertCircle size={16} className="mt-0.5 shrink-0" />
-              <span>{apiError}</span>
-            </div>
-          )}
-
-          {/* Form */}
-          <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
-            <Input
-              label="Email"
-              type="email"
-              autoComplete="email"
-              placeholder="Enter your Email Address"
-              registration={register("email")}
-              error={errors.email?.message}
-              icon={<Mail size={16} />}
-            />
-
-            <Input
-              label="Password"
-              type="password"
-              autoComplete="current-password"
-              placeholder="Enter your Password"
-              registration={register("password")}
-              error={errors.password?.message}
-            />
-
-            <div className="mt-1">
-              <Button type="submit" isLoading={isSubmitting} loadingText="Signing in...">
-                Continue
-              </Button>
-            </div>
-          </form>
-
-          {/* Register link */}
-          <p className="mt-6 text-center text-[13px] text-[#586982]">
-            Don’t have an account?{" "}
-            <Link to="/register" className="font-bold text-[#1769FF] hover:text-[#0F5BE7]">
-              Sign Up
-            </Link>
-          </p>
+      {apiError && (
+        <div role="alert" className="mt-7 flex items-start gap-2.5 rounded-sm border border-danger/30 bg-danger-soft p-3 text-[13px] font-medium text-danger">
+          <AlertCircle size={16} className="mt-0.5 shrink-0" />
+          <span>{apiError}</span>
         </div>
+      )}
 
-        {/* Footer */}
-        <p className="mt-6 text-center text-[12px] text-[#586982]">
-          © {new Date().getFullYear()} Pixara. All rights reserved.
-        </p>
-      </main>
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-7 flex flex-col gap-4">
+        <Input
+          label="Email"
+          type="email"
+          autoComplete="email"
+          placeholder="Enter your email address"
+          registration={register("email")}
+          error={errors.email?.message}
+        />
+        <Input
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          placeholder="Enter your password"
+          registration={register("password")}
+          error={errors.password?.message}
+        />
+        <Button type="submit" isLoading={isSubmitting} loadingText="Signing in..." className="mt-1">
+          Continue
+        </Button>
+      </form>
 
-      {/* ─── RIGHT: Marketing Panel ─────────────────────── */}
-      <RightPanel />
-    </div>
+      <p className="mt-7 text-[13px] text-ink-secondary">
+        New to Pixara?{" "}
+        <Link to="/register" className="font-semibold text-primary hover:underline">
+          Create an account
+        </Link>
+      </p>
+    </AuthShell>
   );
 }

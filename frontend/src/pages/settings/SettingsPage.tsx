@@ -1,36 +1,16 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  User,
-  Mail,
-  ShieldCheck,
-  LogOut,
-  Camera,
-  Calendar,
-} from "lucide-react";
+import { LogOut } from "lucide-react";
 import { useAuthStore } from "../../store/authStore";
+import { SectionHeader } from "../../components/ui/SectionHeader";
+import { Button } from "../../components/ui/Button";
 
-// ─── Info Row ─────────────────────────────────────────────────────────────────
-
-const InfoRow: React.FC<{
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-}> = ({ icon, label, value }) => (
-  <div className="flex items-center gap-4 py-4 border-b border-[#F1F4F9] last:border-b-0">
-    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F1F4F9] text-[#8290A5]">
-      {icon}
-    </div>
-    <div className="flex-1 min-w-0">
-      <p className="text-[11.5px] font-bold uppercase tracking-wider text-[#8290A5] mb-0.5">
-        {label}
-      </p>
-      <p className="text-[14px] font-semibold text-[#111B33] truncate">{value}</p>
-    </div>
+const Row: React.FC<{ label: string; value: string; mono?: boolean }> = ({ label, value, mono }) => (
+  <div className="grid grid-cols-1 gap-1 px-4 py-3 sm:grid-cols-[200px_1fr] sm:items-center sm:gap-4">
+    <dt className="label">{label}</dt>
+    <dd className={`truncate text-[13px] font-medium ${mono ? "font-mono text-[12px]" : ""}`}>{value}</dd>
   </div>
 );
-
-// ─── Main Page ────────────────────────────────────────────────────────────────
 
 const SettingsPage: React.FC = () => {
   const { user, isAdmin, logout } = useAuthStore();
@@ -42,111 +22,49 @@ const SettingsPage: React.FC = () => {
   };
 
   const initials = user?.name
-    ? user.name
-        .split(" ")
-        .map((n) => n[0])
-        .join("")
-        .toUpperCase()
-        .slice(0, 2)
+    ? user.name.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2)
     : "U";
-
   const memberSince = user?.createdAt
-    ? new Date(user.createdAt).toLocaleDateString("en-US", {
-        month: "long",
-        year: "numeric",
-      })
+    ? new Date(user.createdAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }).toUpperCase()
     : null;
 
   return (
-    <div className="p-6 xl:p-8">
-      {/* Header */}
-      <div className="mb-7">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-[#8290A5]">
-          Account
-        </p>
-        <h1 className="mt-0.5 text-[26px] font-extrabold tracking-tight text-[#111B33]">
-          Settings
-        </h1>
-        <p className="mt-1 text-[14px] text-[#586982]">
-          Your profile and account information.
-        </p>
-      </div>
-
-      <div className="max-w-[600px] space-y-5">
-        {/* Profile card */}
-        <div className="rounded-2xl border border-[#E4E8EE] bg-white shadow-[0_2px_12px_rgba(17,27,51,0.04)]">
-          {/* Avatar section */}
-          <div className="flex items-center gap-5 p-6 border-b border-[#E4E8EE]">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#1769FF] text-[20px] font-extrabold text-white">
+    <div className="max-w-[760px] space-y-8 p-4 sm:p-6 lg:p-8">
+      <section className="space-y-3" aria-labelledby="profile-h">
+        <SectionHeader id="profile-h" title="Profile" />
+        <div className="rounded-sm border border-line">
+          <div className="flex items-center gap-4 border-b border-line bg-surface p-4">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-sm bg-primary font-display text-[16px] font-bold text-white">
               {initials}
-            </div>
-            <div>
-              <p className="text-[18px] font-extrabold text-[#111B33]">
-                {user?.name ?? "User"}
-              </p>
-              <span
-                className={`inline-flex items-center gap-1.5 mt-1 rounded-full px-2.5 py-0.5 text-[11.5px] font-bold ${
-                  isAdmin
-                    ? "bg-[#1769FF]/10 text-[#1769FF]"
-                    : "bg-[#F1F4F9] text-[#586982]"
-                }`}
-              >
-                <ShieldCheck size={11} />
-                {isAdmin ? "Administrator" : "Team Member"}
-              </span>
+            </span>
+            <div className="min-w-0">
+              <p className="truncate font-display text-[16px] font-bold">{user?.name ?? "User"}</p>
+              <p className="font-mono text-[11px] uppercase text-primary">{isAdmin ? "Administrator" : "Team member"}</p>
             </div>
           </div>
-
-          {/* Info rows */}
-          <div className="px-6">
-            <InfoRow
-              icon={<User size={16} />}
-              label="Full Name"
-              value={user?.name ?? "—"}
-            />
-            <InfoRow
-              icon={<Mail size={16} />}
-              label="Email Address"
-              value={user?.email ?? "—"}
-            />
-            <InfoRow
-              icon={<ShieldCheck size={16} />}
-              label="Role"
-              value={isAdmin ? "Administrator" : "Team Member"}
-            />
-            {memberSince && (
-              <InfoRow
-                icon={<Calendar size={16} />}
-                label="Member Since"
-                value={memberSince}
-              />
-            )}
-          </div>
+          <dl className="divide-y divide-line">
+            <Row label="Full name" value={user?.name ?? "—"} />
+            <Row label="Email" value={user?.email ?? "—"} mono />
+            <Row label="Role" value={isAdmin ? "Administrator" : "Team member"} />
+            {memberSince && <Row label="Member since" value={memberSince} mono />}
+          </dl>
         </div>
+        <p className="text-[12px] leading-relaxed text-ink-muted">
+          Profile changes are made by an administrator. Ask them if you need to update your name, email or password.
+        </p>
+      </section>
 
-        {/* Note about editing */}
-        <div className="flex items-start gap-3 rounded-xl border border-[#E4E8EE] bg-[#F7F9FC] px-4 py-3.5">
-          <Camera size={15} className="text-[#8290A5] shrink-0 mt-0.5" />
-          <p className="text-[12.5px] text-[#586982] leading-relaxed">
-            Profile editing is managed by your administrator. Contact your admin if you need to update your name, email, or password.
+      <section className="space-y-3" aria-labelledby="session-h">
+        <SectionHeader id="session-h" title="Session" />
+        <div className="flex flex-col gap-4 rounded-sm border border-line p-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-[13px] text-ink-secondary">
+            Signed in as <strong className="font-semibold text-ink">{user?.name}</strong>. Sign out to end this session on this device.
           </p>
+          <Button variant="quiet" size="sm" fullWidth={false} onClick={handleLogout} className="shrink-0 border-danger/30 text-danger hover:bg-danger-soft">
+            <LogOut size={14} /> Sign out
+          </Button>
         </div>
-
-        {/* Danger zone */}
-        <div className="rounded-2xl border border-[#E4E8EE] bg-white shadow-[0_2px_12px_rgba(17,27,51,0.04)] p-6">
-          <h2 className="text-[14px] font-extrabold text-[#111B33] mb-1">Session</h2>
-          <p className="text-[13px] text-[#586982] mb-5">
-            You are currently signed in as <strong>{user?.name}</strong>. Sign out to end your session.
-          </p>
-          <button
-            onClick={handleLogout}
-            className="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-5 py-2.5 text-[13.5px] font-bold text-red-600 hover:bg-red-100 transition-colors"
-          >
-            <LogOut size={15} />
-            Sign Out
-          </button>
-        </div>
-      </div>
+      </section>
     </div>
   );
 };

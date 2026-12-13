@@ -17,7 +17,7 @@ interface PhotoGridProps {
 
 // ── Skeleton card ─────────────────────────────────────────────────────────────
 const SkeletonCard: React.FC = () => (
-  <div className="aspect-square rounded-[13px] bg-[#E4E8EE] overflow-hidden relative">
+  <div className="aspect-square rounded-sm bg-line overflow-hidden relative">
     <div className="absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-white/40 to-transparent" />
   </div>
 );
@@ -52,19 +52,19 @@ export const PhotoGrid: React.FC<PhotoGridProps> = ({
   // ── Error ─────────────────────────────────────────────────────────────────
   if (isError) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#E4E8EE] bg-[#FAFAFA] py-14 text-center">
-        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-red-100 text-red-500 mb-3">
+      <div className="flex flex-col items-center justify-center rounded-sm border border-dashed border-line bg-surface py-14 text-center">
+        <div className="flex h-10 w-11 items-center justify-center rounded-sm bg-danger-soft text-danger mb-3">
           <AlertCircle size={22} />
         </div>
-        <p className="text-[14px] font-bold text-[#111B33]">
+        <p className="text-[14px] font-semibold text-ink">
           Unable to load photos
         </p>
-        <p className="text-[12.5px] text-[#586982] mt-1 mb-4">
+        <p className="text-[12.5px] text-ink-secondary mt-1 mb-4">
           Something went wrong while fetching this event's photos.
         </p>
         <button
           onClick={onRefetch}
-          className="flex items-center gap-1.5 rounded-xl border border-[#E4E8EE] bg-white px-4 py-2 text-[13px] font-bold text-[#111B33] hover:bg-[#F7F9FC] transition-colors"
+          className="flex items-center gap-1.5 rounded-sm border border-line bg-canvas px-4 py-2 text-[13px] font-semibold text-ink hover:bg-surface transition-colors"
         >
           <RefreshCw size={14} />
           <span>Try Again</span>
@@ -76,14 +76,14 @@ export const PhotoGrid: React.FC<PhotoGridProps> = ({
   // ── Empty ─────────────────────────────────────────────────────────────────
   if (photos.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#E4E8EE] bg-[#FAFAFA] py-14 text-center">
-        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F1F4F9] text-[#8290A5] mb-3">
+      <div className="flex flex-col items-center justify-center rounded-sm border border-dashed border-line bg-surface py-14 text-center">
+        <div className="flex h-10 w-11 items-center justify-center rounded-sm bg-gridcell text-ink-muted mb-3">
           <Images size={22} />
         </div>
-        <p className="text-[14px] font-bold text-[#111B33]">
+        <p className="text-[14px] font-semibold text-ink">
           No photos yet
         </p>
-        <p className="text-[12.5px] text-[#586982] mt-1 max-w-[280px]">
+        <p className="text-[12.5px] text-ink-secondary mt-1 max-w-[280px]">
           {isAdmin
             ? "Upload or wait for team members to add photos to this event."
             : "Start by uploading the event photographs using the area above."}

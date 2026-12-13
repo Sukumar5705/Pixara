@@ -1,5 +1,4 @@
 import React, { useState, useCallback, useEffect, useMemo } from "react";
-import { Images } from "lucide-react";
 
 import { useAuthStore } from "../../store/authStore";
 import { useEventPhotos } from "../../hooks/photos/useEventPhotos";
@@ -196,35 +195,30 @@ export const PhotoWorkspace: React.FC<PhotoWorkspaceProps> = ({ eventId }) => {
 
   // ── Render ────────────────────────────────────────────────────────────────
   return (
-    <div className="rounded-2xl border border-[#E4E8EE] bg-white shadow-[0_2px_12px_rgba(17,27,51,0.04)]">
+    <section className="overflow-hidden rounded-sm border border-line bg-canvas" aria-labelledby="photos-ws-h">
       {/* ── Header + Stats ───────────────────────────────────────────────── */}
-      <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-4 border-b border-[#E4E8EE]">
-        <div className="flex items-center gap-2">
-          <Images size={17} className="text-[#1769FF]" />
-          <h2 className="text-[15px] font-extrabold text-[#111B33]">
-            Photos
-          </h2>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line bg-surface px-4 py-2.5">
+        <h2 id="photos-ws-h" className="font-display text-[12px] font-bold uppercase tracking-wider">Photos</h2>
 
         {/* Stats */}
         <div className="flex items-center gap-4">
           <div className="text-right">
-            <p className="text-[20px] font-extrabold text-[#111B33] leading-none tabular-nums">
+            <p className="font-display text-[18px] font-bold text-ink leading-none tabular-nums">
               {isLoading ? "—" : totalPhotos.toLocaleString()}
             </p>
-            <p className="text-[10.5px] font-semibold text-[#8290A5] mt-0.5">
+            <p className="mt-0.5 font-mono text-[10px] uppercase text-ink-muted">
               {isAdmin ? "total photos" : "my photos"}
             </p>
           </div>
 
           {isAdmin && (
             <>
-              <div className="h-8 w-px bg-[#E4E8EE]" />
+              <div className="h-8 w-px bg-line" />
               <div className="text-right">
-                <p className="text-[20px] font-extrabold text-[#1769FF] leading-none tabular-nums">
+                <p className="font-display text-[18px] font-bold text-primary leading-none tabular-nums">
                   {isLoading ? "—" : selectedCount.toLocaleString()}
                 </p>
-                <p className="text-[10.5px] font-semibold text-[#8290A5] mt-0.5">
+                <p className="mt-0.5 font-mono text-[10px] uppercase text-ink-muted">
                   selected
                 </p>
               </div>
@@ -233,7 +227,7 @@ export const PhotoWorkspace: React.FC<PhotoWorkspaceProps> = ({ eventId }) => {
         </div>
       </div>
 
-      <div className="p-5 space-y-4">
+      <div className="space-y-4 p-4">
         {/* ── Uploader ─────────────────────────────────────────────────────── */}
         <PhotoUploader onFilesSelected={handleFilesSelected} />
 
@@ -248,15 +242,15 @@ export const PhotoWorkspace: React.FC<PhotoWorkspaceProps> = ({ eventId }) => {
 
         {/* ── Filter Tabs (Admin, when photos exist) ────────────────────────── */}
         {isAdmin && totalPhotos > 0 && (
-          <div className="flex border-b border-[#E4E8EE]">
+          <div className="flex border-b border-line">
             {(["all", "selected"] as ActiveFilter[]).map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveFilter(tab)}
-                className={`px-4 pb-2.5 pt-0.5 text-[13px] font-bold border-b-2 -mb-px transition-colors ${
+                className={`px-4 pb-2.5 pt-0.5 text-[13px] font-medium border-b-2 -mb-px transition-colors ${
                   activeFilter === tab
-                    ? "border-[#1769FF] text-[#1769FF]"
-                    : "border-transparent text-[#586982] hover:text-[#111B33]"
+                    ? "border-primary text-primary"
+                    : "border-transparent text-ink-secondary hover:text-ink"
                 }`}
               >
                 {tab === "all"
@@ -300,6 +294,6 @@ export const PhotoWorkspace: React.FC<PhotoWorkspaceProps> = ({ eventId }) => {
         photoName={deleteTarget?.originalName ?? ""}
         isDeleting={deletePhotoMutation.isPending}
       />
-    </div>
+    </section>
   );
 };

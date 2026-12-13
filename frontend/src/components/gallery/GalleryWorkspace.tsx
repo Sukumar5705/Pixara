@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import {
-  Share2,
   Globe,
   Lock,
   Copy,
@@ -56,15 +55,15 @@ const CopyRow: React.FC<CopyRowProps> = ({
   copied,
   onCopy,
 }) => (
-  <div className="flex items-center justify-between gap-3 rounded-xl border border-[#E4E8EE] bg-[#F7F9FC] px-4 py-3">
+  <div className="flex items-center justify-between gap-3 rounded-sm border border-line bg-surface px-4 py-3">
     <div className="min-w-0 flex-1">
-      <p className="text-[10.5px] font-bold uppercase tracking-wider text-[#8290A5] mb-0.5">
+      <p className="text-[10.5px] font-semibold text-ink-muted mb-0.5">
         {label}
       </p>
       <p
         className={[
-          "truncate text-[13.5px] text-[#111B33]",
-          mono ? "font-mono font-bold tracking-widest" : "font-medium",
+          "truncate text-[13.5px] text-ink",
+          mono ? "font-mono font-semibold" : "font-medium",
         ].join(" ")}
       >
         {value}
@@ -77,7 +76,7 @@ const CopyRow: React.FC<CopyRowProps> = ({
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Open gallery in new tab"
-          className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E4E8EE] bg-white text-[#586982] hover:text-[#1769FF] hover:border-[#1769FF] transition-colors"
+          className="flex h-8 w-8 items-center justify-center rounded-sm border border-line bg-canvas text-ink-secondary hover:text-primary hover:border-primary transition-colors"
         >
           <ExternalLink size={14} />
         </a>
@@ -86,10 +85,10 @@ const CopyRow: React.FC<CopyRowProps> = ({
         onClick={() => onCopy(value, copyKey)}
         aria-label={`Copy ${label}`}
         className={[
-          "flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-bold transition-colors",
+          "flex h-8 items-center gap-1.5 rounded-sm border px-2.5 text-[12px] font-semibold transition-colors",
           copied === copyKey
-            ? "border-[#20A66A] bg-[#20A66A]/10 text-[#20A66A]"
-            : "border-[#E4E8EE] bg-white text-[#586982] hover:border-[#1769FF] hover:text-[#1769FF]",
+            ? "border-success bg-success/10 text-success"
+            : "border-line bg-canvas text-ink-secondary hover:border-primary hover:text-primary",
         ].join(" ")}
       >
         {copied === copyKey ? (
@@ -172,7 +171,7 @@ const GalleryWorkspace: React.FC<GalleryWorkspaceProps> = ({ eventId }) => {
     return (
       <WorkspaceShell>
         <div className="flex items-center justify-center py-10">
-          <Loader2 size={20} className="animate-spin text-[#8290A5]" />
+          <Loader2 size={20} className="animate-spin text-ink-muted" />
         </div>
       </WorkspaceShell>
     );
@@ -183,10 +182,10 @@ const GalleryWorkspace: React.FC<GalleryWorkspaceProps> = ({ eventId }) => {
   if (credentialsError && httpStatus !== 404) {
     return (
       <WorkspaceShell>
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#E4E8EE] bg-[#FAFAFA] py-10 text-center">
-          <AlertCircle size={20} className="text-[#DC4C4C] mb-2" />
-          <p className="text-[13.5px] font-bold text-[#111B33]">Unable to load gallery status</p>
-          <p className="text-[12px] text-[#586982] mt-1">Something went wrong checking this event's gallery.</p>
+        <div className="flex flex-col items-center justify-center rounded-sm border border-dashed border-line bg-surface py-10 text-center">
+          <AlertCircle size={20} className="text-danger mb-2" />
+          <p className="text-[13.5px] font-semibold text-ink">Unable to load gallery status</p>
+          <p className="text-[12px] text-ink-secondary mt-1">Something went wrong checking this event's gallery.</p>
         </div>
       </WorkspaceShell>
     );
@@ -197,29 +196,29 @@ const GalleryWorkspace: React.FC<GalleryWorkspaceProps> = ({ eventId }) => {
     return (
       <WorkspaceShell badge="Active">
         {/* Success notice */}
-        <div className="mb-4 flex items-start gap-3 rounded-xl bg-[#EDFBF4] border border-[#20A66A]/30 px-4 py-3">
-          <Globe size={15} className="text-[#20A66A] shrink-0 mt-0.5" />
+        <div className="mb-4 flex items-start gap-3 rounded-sm bg-success-soft border border-success/30 px-4 py-3">
+          <Globe size={15} className="text-success shrink-0 mt-0.5" />
           <div>
-            <p className="text-[13px] font-bold text-[#20A66A]">Gallery published successfully</p>
-            <p className="text-[12px] text-[#20A66A]/80 mt-0.5">
+            <p className="text-[13px] font-semibold text-success">Gallery published successfully</p>
+            <p className="text-[12px] text-success/80 mt-0.5">
               Save the PIN below — it won't be shown again after you leave this page.
             </p>
           </div>
         </div>
 
         {/* PIN */}
-        <div className="mb-3 rounded-xl border-2 border-[#1769FF]/30 bg-[#EEF4FF] px-4 py-4 text-center">
-          <p className="text-[10.5px] font-bold uppercase tracking-wider text-[#8290A5] mb-1">Customer PIN (shown once)</p>
-          <p className="text-[28px] font-black tracking-[0.22em] text-[#1769FF] font-mono">
+        <div className="mb-3 rounded-sm border-2 border-primary/30 bg-primary-soft px-4 py-4 text-center">
+          <p className="text-[10.5px] font-semibold text-ink-muted mb-1">Customer PIN (shown once)</p>
+          <p className="text-[28px] font-semibold tracking-[0.22em] text-primary font-mono">
             {justPublished.pin}
           </p>
           <button
             onClick={() => copy(justPublished.pin, "pin")}
             className={[
-              "mt-2 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-bold transition-colors",
+              "mt-2 inline-flex items-center gap-1.5 rounded-sm px-3 py-1.5 text-[12px] font-semibold transition-colors",
               copied === "pin"
-                ? "bg-[#20A66A]/10 text-[#20A66A]"
-                : "bg-[#1769FF]/10 text-[#1769FF] hover:bg-[#1769FF]/20",
+                ? "bg-success/10 text-success"
+                : "bg-primary-soft text-primary hover:bg-primary/20",
             ].join(" ")}
           >
             {copied === "pin" ? <Check size={12} /> : <Copy size={12} />}
@@ -237,13 +236,13 @@ const GalleryWorkspace: React.FC<GalleryWorkspaceProps> = ({ eventId }) => {
           onCopy={copy}
         />
 
-        <div className="mt-4 flex items-center justify-between border-t border-[#E4E8EE] pt-4">
-          <p className="text-[12px] text-[#8290A5]">
+        <div className="mt-4 flex items-center justify-between border-t border-line pt-4">
+          <p className="text-[12px] text-ink-muted">
             Share the link + PIN with your customer.
           </p>
           <button
             onClick={() => setJustPublished(null)}
-            className="text-[12px] font-bold text-[#586982] hover:text-[#111B33] transition-colors"
+            className="text-[12px] font-semibold text-ink-secondary hover:text-ink transition-colors"
           >
             Done
           </button>
@@ -257,11 +256,11 @@ const GalleryWorkspace: React.FC<GalleryWorkspaceProps> = ({ eventId }) => {
     return (
       <WorkspaceShell badge="Unpublished">
         <div className="flex flex-col items-center py-8 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F1F4F9] text-[#8290A5] mb-4">
+          <div className="flex h-12 w-12 items-center justify-center rounded-sm bg-gridcell text-ink-muted mb-4">
             <Lock size={22} />
           </div>
-          <h3 className="text-[15px] font-extrabold text-[#111B33]">Gallery not published yet</h3>
-          <p className="mt-1.5 text-[13px] text-[#586982] max-w-[340px]">
+          <h3 className="text-[15px] font-semibold text-ink">Gallery not published yet</h3>
+          <p className="mt-1.5 text-[13px] text-ink-secondary max-w-[340px]">
             Publishing creates a secure PIN-protected link you can share with your customer.
             Only selected photos will be visible.
           </p>
@@ -269,7 +268,7 @@ const GalleryWorkspace: React.FC<GalleryWorkspaceProps> = ({ eventId }) => {
           <button
             onClick={handlePublish}
             disabled={publishMutation.isPending}
-            className="mt-6 flex items-center gap-2 rounded-xl bg-[#1769FF] px-6 py-2.5 text-[13.5px] font-bold text-white hover:bg-[#0F5BE7] disabled:opacity-60 transition-colors"
+            className="mt-6 flex items-center gap-2 rounded-sm bg-primary px-6 py-2.5 text-[13.5px] font-semibold text-white hover:bg-primary-hover disabled:opacity-60 transition-colors"
           >
             {publishMutation.isPending ? (
               <Loader2 size={15} className="animate-spin" />
@@ -280,7 +279,7 @@ const GalleryWorkspace: React.FC<GalleryWorkspaceProps> = ({ eventId }) => {
           </button>
 
           {publishMutation.isError && (
-            <p className="mt-3 text-[12px] text-[#DC4C4C] font-medium">
+            <p className="mt-3 text-[12px] text-danger font-medium">
               Something went wrong. Please try again.
             </p>
           )}
@@ -299,9 +298,9 @@ const GalleryWorkspace: React.FC<GalleryWorkspaceProps> = ({ eventId }) => {
 
     return (
       <WorkspaceShell badge="Active">
-        <div className="mb-4 flex items-start gap-3 rounded-xl bg-[#EDFBF4] border border-[#20A66A]/30 px-4 py-3">
-          <Globe size={15} className="text-[#20A66A] shrink-0 mt-0.5" />
-          <p className="text-[13px] font-bold text-[#20A66A]">
+        <div className="mb-4 flex items-start gap-3 rounded-sm bg-success-soft border border-success/30 px-4 py-3">
+          <Globe size={15} className="text-success shrink-0 mt-0.5" />
+          <p className="text-[13px] font-semibold text-success">
             Gallery is live · Published {publishedDate}
           </p>
         </div>
@@ -315,12 +314,12 @@ const GalleryWorkspace: React.FC<GalleryWorkspaceProps> = ({ eventId }) => {
             copied={copied}
             onCopy={copy}
           />
-          <div className="flex items-center gap-3 rounded-xl border border-[#E4E8EE] bg-[#F7F9FC] px-4 py-3">
+          <div className="flex items-center gap-3 rounded-sm border border-line bg-surface px-4 py-3">
             <div className="flex-1">
-              <p className="text-[10.5px] font-bold uppercase tracking-wider text-[#8290A5] mb-0.5">PIN</p>
-              <p className="text-[13.5px] text-[#111B33] font-medium">
+              <p className="text-[10.5px] font-semibold text-ink-muted mb-0.5">PIN</p>
+              <p className="text-[13.5px] text-ink font-medium">
                 ••••••&nbsp;&nbsp;
-                <span className="text-[12px] text-[#8290A5] font-normal">
+                <span className="text-[12px] text-ink-muted font-normal">
                   PIN was shown once at publish time. Republish to generate a new one.
                 </span>
               </p>
@@ -329,11 +328,11 @@ const GalleryWorkspace: React.FC<GalleryWorkspaceProps> = ({ eventId }) => {
         </div>
 
         {/* Actions */}
-        <div className="flex flex-wrap items-center gap-2 border-t border-[#E4E8EE] pt-4">
+        <div className="flex flex-wrap items-center gap-2 border-t border-line pt-4">
           <button
             onClick={handlePublish}
             disabled={publishMutation.isPending}
-            className="flex items-center gap-1.5 rounded-xl border border-[#E4E8EE] bg-white px-4 py-2 text-[13px] font-bold text-[#111B33] hover:bg-[#F7F9FC] disabled:opacity-60 transition-colors"
+            className="flex items-center gap-1.5 rounded-sm border border-line bg-canvas px-4 py-2 text-[13px] font-semibold text-ink hover:bg-surface disabled:opacity-60 transition-colors"
           >
             {publishMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
             Republish (new PIN)
@@ -342,27 +341,27 @@ const GalleryWorkspace: React.FC<GalleryWorkspaceProps> = ({ eventId }) => {
           {!showDeactivateConfirm ? (
             <button
               onClick={() => setShowDeactivateConfirm(true)}
-              className="flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-[13px] font-bold text-red-600 hover:bg-red-100 transition-colors"
+              className="flex items-center gap-1.5 rounded-sm border border-danger/30 bg-danger-soft px-4 py-2 text-[13px] font-semibold text-danger hover:bg-danger-soft transition-colors"
             >
               <PowerOff size={14} />
               Deactivate
             </button>
           ) : (
             <div className="flex items-center gap-2">
-              <span className="text-[12.5px] text-[#586982] font-medium">
+              <span className="text-[12.5px] text-ink-secondary font-medium">
                 Customers will lose access. Confirm?
               </span>
               <button
                 onClick={handleDeactivate}
                 disabled={deactivateMutation.isPending}
-                className="flex items-center gap-1.5 rounded-xl bg-red-600 px-3 py-1.5 text-[12.5px] font-bold text-white hover:bg-red-700 disabled:opacity-60 transition-colors"
+                className="flex items-center gap-1.5 rounded-sm bg-danger px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-danger disabled:opacity-60 transition-colors"
               >
                 {deactivateMutation.isPending ? <Loader2 size={12} className="animate-spin" /> : null}
                 Yes, deactivate
               </button>
               <button
                 onClick={() => setShowDeactivateConfirm(false)}
-                className="text-[12.5px] font-bold text-[#586982] hover:text-[#111B33]"
+                className="text-[12.5px] font-semibold text-ink-secondary hover:text-ink"
               >
                 Cancel
               </button>
@@ -371,7 +370,7 @@ const GalleryWorkspace: React.FC<GalleryWorkspaceProps> = ({ eventId }) => {
         </div>
 
         {(publishMutation.isError || deactivateMutation.isError) && (
-          <p className="mt-2 text-[12px] text-[#DC4C4C] font-medium">
+          <p className="mt-2 text-[12px] text-danger font-medium">
             Something went wrong. Please try again.
           </p>
         )}
@@ -382,21 +381,21 @@ const GalleryWorkspace: React.FC<GalleryWorkspaceProps> = ({ eventId }) => {
   // ── Inactive / deactivated gallery ───────────────────────────────────────
   return (
     <WorkspaceShell badge="Inactive">
-      <div className="mb-4 flex items-start gap-3 rounded-xl bg-[#FEF9EC] border border-amber-200 px-4 py-3">
-        <AlertCircle size={15} className="text-amber-600 shrink-0 mt-0.5" />
-        <p className="text-[13px] font-bold text-amber-700">
+      <div className="mb-4 flex items-start gap-3 rounded-sm bg-warning-soft border border-warning/30 px-4 py-3">
+        <AlertCircle size={15} className="text-warning shrink-0 mt-0.5" />
+        <p className="text-[13px] font-semibold text-warning">
           This gallery has been deactivated. Customers can no longer access it.
         </p>
       </div>
 
       <div className="flex flex-col items-center py-4 text-center">
-        <p className="text-[13px] text-[#586982] max-w-[320px]">
+        <p className="text-[13px] text-ink-secondary max-w-[320px]">
           Republish to create a new PIN-protected link for this event.
         </p>
         <button
           onClick={handlePublish}
           disabled={publishMutation.isPending}
-          className="mt-4 flex items-center gap-2 rounded-xl bg-[#1769FF] px-6 py-2.5 text-[13.5px] font-bold text-white hover:bg-[#0F5BE7] disabled:opacity-60 transition-colors"
+          className="mt-4 flex items-center gap-2 rounded-sm bg-primary px-6 py-2.5 text-[13.5px] font-semibold text-white hover:bg-primary-hover disabled:opacity-60 transition-colors"
         >
           {publishMutation.isPending ? (
             <Loader2 size={15} className="animate-spin" />
@@ -406,7 +405,7 @@ const GalleryWorkspace: React.FC<GalleryWorkspaceProps> = ({ eventId }) => {
           {publishMutation.isPending ? "Publishing…" : "Republish Gallery"}
         </button>
         {publishMutation.isError && (
-          <p className="mt-3 text-[12px] text-[#DC4C4C] font-medium">
+          <p className="mt-3 text-[12px] text-danger font-medium">
             Something went wrong. Please try again.
           </p>
         )}
@@ -418,31 +417,26 @@ const GalleryWorkspace: React.FC<GalleryWorkspaceProps> = ({ eventId }) => {
 // ── Shell wrapper ─────────────────────────────────────────────────────────────
 
 const badgeColors: Record<string, string> = {
-  Active: "bg-[#EDFBF4] text-[#20A66A]",
-  Inactive: "bg-[#FEF9EC] text-amber-700",
-  Unpublished: "bg-[#F1F4F9] text-[#586982]",
+  Active: "bg-success-soft text-success",
+  Inactive: "bg-warning-soft text-warning",
+  Unpublished: "bg-gridcell text-ink-secondary",
 };
 
 const WorkspaceShell: React.FC<{
   badge?: string;
   children: React.ReactNode;
 }> = ({ badge, children }) => (
-  <div className="rounded-2xl border border-[#E4E8EE] bg-white p-6 shadow-[0_2px_12px_rgba(17,27,51,0.04)]">
-    <div className="flex items-center justify-between pb-3 border-b border-[#E4E8EE] mb-5">
-      <div className="flex items-center gap-2">
-        <Share2 size={18} className="text-[#20A66A]" />
-        <h2 className="text-[15px] font-extrabold text-[#111B33]">Gallery</h2>
-      </div>
+  <section className="overflow-hidden rounded-sm border border-line bg-canvas" aria-labelledby="gallery-ws-h">
+    <div className="flex items-center justify-between border-b border-line bg-surface px-4 py-2.5">
+      <h2 id="gallery-ws-h" className="font-display text-[12px] font-bold uppercase tracking-wider">Client gallery</h2>
       {badge && (
-        <span
-          className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${badgeColors[badge] ?? "bg-[#F1F4F9] text-[#586982]"}`}
-        >
+        <span className={`border px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase ${badgeColors[badge] ?? "border-line bg-gridcell text-ink-secondary"}`}>
           {badge}
         </span>
       )}
     </div>
-    {children}
-  </div>
+    <div className="p-4">{children}</div>
+  </section>
 );
 
 export default GalleryWorkspace;

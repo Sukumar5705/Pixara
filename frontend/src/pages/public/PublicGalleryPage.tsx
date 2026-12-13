@@ -1,11 +1,12 @@
 import React, { useState, useCallback } from "react";
 import { useParams } from "react-router-dom";
-import { Camera, RefreshCw, Loader2 } from "lucide-react";
+import { RefreshCw, Rows3, LayoutGrid, LockKeyhole } from "lucide-react";
+import { Logo } from "../../components/brand/Logo";
 import type { GalleryData } from "../../types/gallery";
 import { useVerifyGallery } from "../../hooks/galleries/useVerifyGallery";
 import PinGate from "../../components/gallery/PinGate";
 import GalleryHeader from "../../components/gallery/GalleryHeader";
-import GalleryGrid from "../../components/gallery/GalleryGrid";
+import GalleryGrid, { type GalleryLayout } from "../../components/gallery/GalleryGrid";
 import GalleryLightbox from "../../components/gallery/GalleryLightbox";
 import { SkeletonCard } from "../../components/gallery/GalleryGrid";
 
@@ -18,35 +19,21 @@ interface GalleryErrorPageProps {
   onRetry?: () => void;
 }
 
-const GalleryErrorPage: React.FC<GalleryErrorPageProps> = ({
-  title,
-  message,
-  showRetry,
-  onRetry,
-}) => (
-  <div className="min-h-screen bg-[#F7F9FC] flex flex-col">
-    <header className="px-6 py-5 flex items-center gap-2">
-      <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#1769FF]">
-        <Camera size={14} className="text-white" strokeWidth={2.5} />
-      </div>
-      <span className="text-[15px] font-extrabold tracking-tight text-[#111B33]">
-        Photo<span className="text-[#1769FF]">Share</span>
-      </span>
+const GalleryErrorPage: React.FC<GalleryErrorPageProps> = ({ title, message, showRetry, onRetry }) => (
+  <div className="flex min-h-screen flex-col bg-surface">
+    <header className="flex h-14 items-center border-b border-line bg-canvas px-4 sm:px-8">
+      <Logo />
     </header>
-    <main className="flex-1 flex items-center justify-center px-4">
-      <div className="text-center max-w-[380px]">
-        <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F1F4F9]">
-          <Camera size={22} className="text-[#8290A5]" />
-        </div>
-        <h2 className="text-[20px] font-extrabold tracking-tight text-[#111B33]">{title}</h2>
-        <p className="mt-2 text-[13.5px] text-[#586982] leading-relaxed">{message}</p>
+    <main className="flex flex-1 items-center justify-center px-4 py-12">
+      <div className="w-full max-w-[420px] border border-line bg-canvas p-6">
+        <h1 className="font-display text-[24px] font-bold leading-tight tracking-tight">{title}</h1>
+        <p className="mt-2 text-[13px] leading-relaxed text-ink-secondary">{message}</p>
         {showRetry && onRetry && (
           <button
             onClick={onRetry}
-            className="mt-6 inline-flex items-center gap-2 rounded-xl border border-[#E4E8EE] bg-white px-5 py-2.5 text-[13px] font-bold text-[#111B33] hover:bg-[#F7F9FC] transition-colors"
+            className="mt-5 inline-flex h-9 items-center gap-2 rounded-sm border border-line bg-canvas px-4 text-[13px] font-semibold hover:bg-gridcell"
           >
-            <RefreshCw size={14} />
-            Try Again
+            <RefreshCw size={14} /> Try again
           </button>
         )}
       </div>
@@ -57,38 +44,18 @@ const GalleryErrorPage: React.FC<GalleryErrorPageProps> = ({
 // ─── Loading page ─────────────────────────────────────────────────────────────
 
 const GalleryLoadingPage: React.FC = () => (
-  <div className="min-h-screen bg-[#F7F9FC]">
-    {/* Minimal brand bar */}
-    <div className="bg-white border-b border-[#E4E8EE]">
-      <div className="px-6 py-4 flex items-center gap-2">
-        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#1769FF]">
-          <Camera size={14} className="text-white" strokeWidth={2.5} />
-        </div>
-        <span className="text-[15px] font-extrabold tracking-tight text-[#111B33]">
-          Photo<span className="text-[#1769FF]">Share</span>
-        </span>
+  <div className="min-h-screen bg-canvas" aria-busy="true" aria-label="Loading gallery">
+    <div className="h-14 border-b border-line" />
+    <div className="mx-auto max-w-[1800px] px-4 sm:px-8">
+      <div className="space-y-3 border-b border-ink pb-5 pt-8">
+        <div className="h-8 w-72 animate-pulse bg-gridcell" />
+        <div className="h-4 w-96 max-w-full animate-pulse bg-gridcell" />
       </div>
-      {/* Skeleton header identity */}
-      <div className="max-w-6xl mx-auto px-6 py-8">
-        <div className="h-3 w-24 rounded-full bg-[#E4E8EE] mb-3 animate-pulse" />
-        <div className="h-8 w-64 rounded-xl bg-[#E4E8EE] mb-2 animate-pulse" />
-        <div className="h-4 w-48 rounded-lg bg-[#E4E8EE] animate-pulse" />
-      </div>
-    </div>
-
-    {/* Skeleton grid */}
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3">
-        {Array.from({ length: 12 }).map((_, i) => (
+      <div className="grid grid-cols-2 gap-3 py-6 md:grid-cols-3 xl:grid-cols-4">
+        {Array.from({ length: 8 }).map((_, i) => (
           <SkeletonCard key={i} />
         ))}
       </div>
-    </div>
-
-    {/* Centered loader */}
-    <div className="fixed bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-2 rounded-full bg-white px-5 py-2.5 shadow-md border border-[#E4E8EE]">
-      <Loader2 size={14} className="animate-spin text-[#1769FF]" />
-      <span className="text-[12.5px] font-bold text-[#586982]">Loading gallery…</span>
     </div>
   </div>
 );
@@ -117,6 +84,7 @@ const PublicGalleryPage: React.FC = () => {
   const [state, setState] = useState<PageState>({ kind: "pin" });
   const [pinError, setPinError] = useState<string | null>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [layout, setLayout] = useState<GalleryLayout>("masonry");
 
   const { mutate: verifyPin, isPending } = useVerifyGallery({
     onSuccess: (data) => {
@@ -212,15 +180,44 @@ const PublicGalleryPage: React.FC = () => {
   const { data } = state;
 
   return (
-    <div className="min-h-screen bg-[#F7F9FC]">
-      <GalleryHeader
-        title={data.event.title}
-        description={data.event.description}
-        photoCount={data.totalPhotos}
-      />
+    <div className="flex min-h-screen flex-col bg-canvas">
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-canvas px-4 sm:px-8">
+        <Logo />
+        <div className="flex items-center gap-4">
+          <p className="hidden items-center gap-1.5 font-mono text-[11px] font-medium uppercase text-ink-muted sm:flex">
+            <LockKeyhole size={12} /> Private gallery
+          </p>
+          <div className="flex items-center border border-line" role="group" aria-label="Gallery layout">
+            {([
+              ["masonry", Rows3, "Natural proportions"],
+              ["uniform", LayoutGrid, "Even grid"],
+            ] as const).map(([key, Icon, label]) => (
+              <button
+                key={key}
+                onClick={() => setLayout(key)}
+                aria-label={label}
+                aria-pressed={layout === key}
+                title={label}
+                className={`flex h-8 w-8 items-center justify-center transition-colors ${
+                  layout === key ? "bg-ink text-white" : "text-ink-secondary hover:bg-gridcell"
+                }`}
+              >
+                <Icon size={15} />
+              </button>
+            ))}
+          </div>
+        </div>
+      </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
-        <GalleryGrid photos={data.photos} onPhotoClick={openLightbox} />
+      <main className="mx-auto w-full max-w-[1800px] flex-1 px-4 pb-12 sm:px-8">
+        <GalleryHeader
+          title={data.event.title}
+          description={data.event.description}
+          photoCount={data.totalPhotos}
+        />
+        <div className="pt-6">
+          <GalleryGrid photos={data.photos} onPhotoClick={openLightbox} layout={layout} />
+        </div>
       </main>
 
       {lightboxIndex !== null && (
@@ -230,11 +227,12 @@ const PublicGalleryPage: React.FC = () => {
           onClose={closeLightbox}
           onPrev={handlePrev}
           onNext={() => handleNext(data.photos.length)}
+          onSelect={setLightboxIndex}
         />
       )}
 
-      <footer className="border-t border-[#E4E8EE] bg-white py-5 text-center text-[11.5px] text-[#8290A5]">
-        Protected by Pixara &middot; This gallery is private and confidential
+      <footer className="border-t border-line px-4 py-4 font-mono text-[11px] text-ink-muted sm:px-8">
+        PRIVATE GALLERY · PLEASE DON'T SHARE THE LINK OR PIN
       </footer>
     </div>
   );

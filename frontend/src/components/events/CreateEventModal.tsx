@@ -84,23 +84,23 @@ export const CreateEventModal: React.FC<CreateEventModalProps> = ({ isOpen, onCl
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/45 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-ink/50 transition-opacity"
         onClick={onClose}
       />
 
       {/* Modal Card */}
-      <div className="relative w-full max-w-[520px] rounded-[24px] bg-white p-6 sm:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.16)] transition-all animate-fade-up max-h-[90vh] flex flex-col">
+      <div className="relative w-full max-w-[520px] rounded-lg shadow-[0_8px_32px_rgba(9,9,11,0.16)] bg-canvas p-6 sm:p-8  transition-all animate-fade-up max-h-[90vh] flex flex-col">
         {/* Header */}
-        <div className="flex items-start justify-between pb-4 border-b border-[#E4E8EE]">
+        <div className="flex items-start justify-between pb-4 border-b border-line">
           <div>
-            <h2 className="text-[20px] font-extrabold text-[#111B33]">Create Event</h2>
-            <p className="text-[13px] text-[#586982] mt-0.5">
+            <h2 className="text-[20px] font-semibold text-ink">Create Event</h2>
+            <p className="text-[13px] text-ink-secondary mt-0.5">
               Create a new photography event for your team.
             </p>
           </div>
           <button
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-xl text-[#8290A5] hover:bg-[#F1F4F9] hover:text-[#111B33] transition-colors"
+            className="flex h-8 w-8 items-center justify-center rounded-sm text-ink-muted hover:bg-gridcell hover:text-ink transition-colors"
             aria-label="Close modal"
           >
             <X size={18} />
@@ -110,80 +110,80 @@ export const CreateEventModal: React.FC<CreateEventModalProps> = ({ isOpen, onCl
         {/* Form Body */}
         <form onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-4 overflow-y-auto pr-1">
           {createEventMutation.isError && (
-            <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-[13px] text-red-600">
+            <div className="rounded-sm border border-danger/30 bg-danger-soft p-3 text-[13px] text-danger">
               {(createEventMutation.error as Error)?.message || "Failed to create event. Please try again."}
             </div>
           )}
 
           <div>
-            <label className="block text-[13px] font-bold text-[#111B33] mb-1.5">
-              Event Title <span className="text-red-500">*</span>
+            <label className="block text-[13px] font-semibold text-ink mb-1.5">
+              Event Title <span className="text-danger">*</span>
             </label>
             <input
               {...register("title")}
               type="text"
               placeholder="e.g. Arjun & Priya Wedding"
-              className={`w-full h-[48px] rounded-xl border bg-white px-4 text-[14px] font-medium text-[#111B33] outline-none transition-all placeholder:text-[#A1A1AA] focus:border-[#1769FF] focus:ring-3 focus:ring-[#1769FF]/12 ${
-                errors.title ? "border-red-500" : "border-[#E4E8EE]"
+              className={`w-full h-[48px] rounded-sm border bg-canvas px-4 text-[14px] font-medium text-ink outline-none transition-all placeholder:text-ink-muted focus:border-primary focus:ring-3 focus:ring-primary/12 ${
+                errors.title ? "border-danger" : "border-line"
               }`}
             />
             {errors.title && (
-              <p className="mt-1 text-[12px] font-semibold text-red-500">{errors.title.message}</p>
+              <p className="mt-1 text-[12px] font-semibold text-danger">{errors.title.message}</p>
             )}
           </div>
 
           <div>
-            <label className="block text-[13px] font-bold text-[#111B33] mb-1.5">Description</label>
+            <label className="block text-[13px] font-semibold text-ink mb-1.5">Description</label>
             <textarea
               {...register("description")}
               rows={3}
               placeholder="Brief details about this photography event..."
-              className="w-full rounded-xl border border-[#E4E8EE] bg-white p-3 text-[14px] font-medium text-[#111B33] outline-none transition-all placeholder:text-[#A1A1AA] focus:border-[#1769FF] focus:ring-3 focus:ring-[#1769FF]/12"
+              className="w-full rounded-sm border border-line bg-canvas p-3 text-[14px] font-medium text-ink outline-none transition-all placeholder:text-ink-muted focus:border-primary focus:ring-3 focus:ring-primary/12"
             />
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="text-[13px] font-bold text-[#111B33]">Team Members</label>
+              <label className="text-[13px] font-semibold text-ink">Team Members</label>
               {selectedTeam.length > 0 && (
-                <span className="text-[12px] font-semibold text-[#1769FF]">
+                <span className="text-[12px] font-semibold text-primary">
                   {selectedTeam.length} selected
                 </span>
               )}
             </div>
 
             {isLoadingTeam ? (
-              <div className="p-4 text-center text-[13px] text-[#8290A5]">Loading team members...</div>
+              <div className="p-4 text-center text-[13px] text-ink-muted">Loading team members...</div>
             ) : (teamMembers as User[]).length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[#E4E8EE] p-4 text-center text-[12.5px] text-[#8290A5]">
+              <div className="rounded-sm border border-dashed border-line p-4 text-center text-[12.5px] text-ink-muted">
                 No team members available.
               </div>
             ) : (
-              <div className="max-h-40 overflow-y-auto space-y-1.5 rounded-xl border border-[#E4E8EE] p-2 bg-[#FAFAFA]">
+              <div className="max-h-40 overflow-y-auto space-y-1.5 rounded-sm border border-line p-2 bg-surface">
                 {(teamMembers as User[]).map((member: User) => {
                   const isSelected = selectedTeam.includes(member._id);
                   return (
                     <div
                       key={member._id}
                       onClick={() => toggleMember(member._id)}
-                      className={`flex items-center justify-between p-2.5 rounded-lg cursor-pointer transition-colors ${
-                        isSelected ? "bg-[#EEF2FF] border border-[#1769FF]/30" : "hover:bg-white"
+                      className={`flex items-center justify-between p-2.5 rounded-sm cursor-pointer transition-colors ${
+                        isSelected ? "bg-primary-soft border border-primary/30" : "hover:bg-canvas"
                       }`}
                     >
                       <div className="flex items-center gap-2.5">
-                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1769FF]/10 text-[12px] font-bold text-[#1769FF]">
+                        <div className="flex h-7 w-7 items-center justify-center rounded-sm bg-primary-soft text-[12px] font-semibold text-primary">
                           {member.name.charAt(0).toUpperCase()}
                         </div>
                         <div>
-                          <p className="text-[13px] font-bold text-[#111B33] leading-none">{member.name}</p>
-                          <p className="text-[11px] text-[#8290A5]">{member.email}</p>
+                          <p className="text-[13px] font-semibold text-ink leading-none">{member.name}</p>
+                          <p className="text-[11px] text-ink-muted">{member.email}</p>
                         </div>
                       </div>
                       <div
-                        className={`flex h-5 w-5 items-center justify-center rounded-md border transition-all ${
+                        className={`flex h-5 w-5 items-center justify-center rounded-sm border transition-all ${
                           isSelected
-                            ? "bg-[#1769FF] border-[#1769FF] text-white"
-                            : "border-[#D4D4D8] bg-white"
+                            ? "bg-primary border-primary text-white"
+                            : "border-line bg-canvas"
                         }`}
                       >
                         {isSelected && <Check size={12} strokeWidth={3} />}
@@ -195,11 +195,11 @@ export const CreateEventModal: React.FC<CreateEventModalProps> = ({ isOpen, onCl
             )}
           </div>
 
-          <div className="pt-4 border-t border-[#E4E8EE] flex items-center justify-end gap-3">
+          <div className="pt-4 border-t border-line flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={onClose}
-              className="h-[44px] px-5 rounded-xl text-[14px] font-bold text-[#586982] hover:bg-[#F4F4F5] transition-colors"
+              className="h-10 px-5 rounded-sm text-[14px] font-semibold text-ink-secondary hover:bg-gridcell transition-colors"
             >
               Cancel
             </button>

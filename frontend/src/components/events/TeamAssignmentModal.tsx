@@ -64,22 +64,22 @@ export const TeamAssignmentModal: React.FC<TeamAssignmentModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/45 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-ink/50 transition-opacity"
         onClick={onClose}
       />
 
       {/* Modal */}
-      <div className="relative w-full max-w-[520px] rounded-[24px] bg-white p-6 sm:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.16)] transition-all animate-fade-up max-h-[90vh] flex flex-col">
-        <div className="flex items-start justify-between pb-4 border-b border-[#E4E8EE]">
+      <div className="relative w-full max-w-[520px] rounded-lg shadow-[0_8px_32px_rgba(9,9,11,0.16)] bg-canvas p-6 sm:p-8  transition-all animate-fade-up max-h-[90vh] flex flex-col">
+        <div className="flex items-start justify-between pb-4 border-b border-line">
           <div>
-            <h2 className="text-[20px] font-extrabold text-[#111B33]">Manage Team</h2>
-            <p className="text-[13px] text-[#586982] mt-0.5">
+            <h2 className="text-[20px] font-semibold text-ink">Manage Team</h2>
+            <p className="text-[13px] text-ink-secondary mt-0.5">
               Select the team members assigned to this event.
             </p>
           </div>
           <button
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-xl text-[#8290A5] hover:bg-[#F1F4F9] hover:text-[#111B33] transition-colors"
+            className="flex h-8 w-8 items-center justify-center rounded-sm text-ink-muted hover:bg-gridcell hover:text-ink transition-colors"
             aria-label="Close modal"
           >
             <X size={18} />
@@ -87,23 +87,23 @@ export const TeamAssignmentModal: React.FC<TeamAssignmentModalProps> = ({
         </div>
 
         <div className="mt-4 flex items-center justify-between">
-          <span className="text-[13px] font-bold text-[#111B33]">Team Members</span>
-          <span className="text-[12.5px] font-semibold text-[#1769FF]">
+          <span className="text-[13px] font-semibold text-ink">Team Members</span>
+          <span className="text-[12.5px] font-semibold text-primary">
             Selected: {selectedIds.length} members
           </span>
         </div>
 
         <div className="my-4 flex-1 overflow-y-auto pr-1">
           {updateTeamMutation.isError && (
-            <div className="mb-3 rounded-xl border border-red-200 bg-red-50 p-3 text-[13px] text-red-600">
+            <div className="mb-3 rounded-sm border border-danger/30 bg-danger-soft p-3 text-[13px] text-danger">
               {(updateTeamMutation.error as Error)?.message || "Unable to update team assignment."}
             </div>
           )}
 
           {isLoadingTeam ? (
-            <div className="p-8 text-center text-[13px] text-[#8290A5]">Loading team members...</div>
+            <div className="p-8 text-center text-[13px] text-ink-muted">Loading team members...</div>
           ) : (availableTeam as User[]).length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[#E4E8EE] p-6 text-center text-[13px] text-[#8290A5]">
+            <div className="rounded-sm border border-dashed border-line p-6 text-center text-[13px] text-ink-muted">
               No team members available.
             </div>
           ) : (
@@ -114,28 +114,28 @@ export const TeamAssignmentModal: React.FC<TeamAssignmentModalProps> = ({
                   <div
                     key={member._id}
                     onClick={() => toggleUser(member._id)}
-                    className={`flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer ${
+                    className={`flex items-center justify-between p-3 rounded-sm border transition-all cursor-pointer ${
                       isSelected
-                        ? "border-[#1769FF]/40 bg-[#EEF2FF]"
-                        : "border-[#E4E8EE] bg-white hover:bg-[#FAFAFA]"
+                        ? "border-primary/40 bg-primary-soft"
+                        : "border-line bg-canvas hover:bg-surface"
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#1769FF]/10 text-[13px] font-bold text-[#1769FF]">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-sm bg-primary-soft text-[13px] font-semibold text-primary">
                         {member.name.charAt(0).toUpperCase()}
                       </div>
                       <div>
-                        <p className="text-[13.5px] font-bold text-[#111B33] leading-tight">
+                        <p className="text-[13.5px] font-semibold text-ink leading-tight">
                           {member.name}
                         </p>
-                        <p className="text-[11.5px] text-[#8290A5]">{member.email}</p>
+                        <p className="text-[11.5px] text-ink-muted">{member.email}</p>
                       </div>
                     </div>
                     <div
-                      className={`flex h-5 w-5 items-center justify-center rounded-md border transition-all ${
+                      className={`flex h-5 w-5 items-center justify-center rounded-sm border transition-all ${
                         isSelected
-                          ? "bg-[#1769FF] border-[#1769FF] text-white"
-                          : "border-[#D4D4D8] bg-white"
+                          ? "bg-primary border-primary text-white"
+                          : "border-line bg-canvas"
                       }`}
                     >
                       {isSelected && <Check size={12} strokeWidth={3} />}
@@ -147,11 +147,11 @@ export const TeamAssignmentModal: React.FC<TeamAssignmentModalProps> = ({
           )}
         </div>
 
-        <div className="pt-4 border-t border-[#E4E8EE] flex items-center justify-end gap-3">
+        <div className="pt-4 border-t border-line flex items-center justify-end gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="h-[44px] px-5 rounded-xl text-[14px] font-bold text-[#586982] hover:bg-[#F4F4F5] transition-colors"
+            className="h-10 px-5 rounded-sm text-[14px] font-semibold text-ink-secondary hover:bg-gridcell transition-colors"
           >
             Cancel
           </button>

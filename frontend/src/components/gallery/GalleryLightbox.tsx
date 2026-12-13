@@ -1,4 +1,4 @@
-import React, { useEffect, useCallback } from "react";
+import React, { useEffect, useCallback, useRef } from "react";
 import ReactDOM from "react-dom";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import type { GalleryPhoto } from "../../types/gallery";
@@ -9,19 +9,14 @@ interface GalleryLightboxProps {
   onClose: () => void;
   onPrev: () => void;
   onNext: () => void;
+  onSelect?: (index: number) => void;
 }
 
+const THUMB_WINDOW = 7;
+
 /**
- * Full-screen lightbox for the public gallery.
- * Typed to GalleryPhoto (no admin fields).
- *
- * Keyboard:
- *   Escape       → close
- *   ArrowLeft    → previous
- *   ArrowRight   → next
- *
- * Click backdrop → close
- * Rendered via portal above all z-layers.
+ * Full-screen viewer. Keyboard: Esc closes, arrows move.
+ * Swipe works on touch. Neighbouring photos are preloaded.
  */
 const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
   photos,
@@ -29,24 +24,18 @@ const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
   onClose,
   onPrev,
   onNext,
+  onSelect,
 }) => {
   const photo = photos[currentIndex];
   const hasPrev = currentIndex > 0;
   const hasNext = currentIndex < photos.length - 1;
+  const touchX = useRef<number | null>(null);
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
-      switch (e.key) {
-        case "Escape":
-          onClose();
-          break;
-        case "ArrowLeft":
-          if (hasPrev) onPrev();
-          break;
-        case "ArrowRight":
-          if (hasNext) onNext();
-          break;
-      }
+      if (e.key === "Escape") onClose();
+      else if (e.key === "ArrowLeft" && hasPrev) onPrev();
+      else if (e.key === "ArrowRight" && hasNext) onNext();
     },
     [onClose, onPrev, onNext, hasPrev, hasNext]
   );
@@ -60,74 +49,89 @@ const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
     };
   }, [handleKeyDown]);
 
+  useEffect(() => {
+    [photos[currentIndex + 1], photos[currentIndex - 1]].forEach((p) => {
+      if (p) new Image().src = p.url;
+    });
+  }, [currentIndex, photos]);
+
   if (!photo) return null;
+
+  const from = Math.max(0, Math.min(currentIndex - THUMB_WINDOW, photos.length - THUMB_WINDOW * 2 - 1));
+  const thumbs = photos.slice(from, from + THUMB_WINDOW * 2 + 1);
+
+  const navBtn =
+    "absolute top-1/2 z-10 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-sm text-white/70 transition-colors hover:bg-white/10 hover:text-white md:flex";
 
   return ReactDOM.createPortal(
     <div
-      className="fixed inset-0 z-[9000] flex items-center justify-center"
+      className="on-ink fixed inset-0 z-[9000] flex flex-col bg-ink/[0.97]"
       role="dialog"
       aria-modal="true"
       aria-label={`Photo viewer: ${photo.originalName}`}
+      onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
+      onTouchEnd={(e) => {
+        if (touchX.current === null) return;
+        const dx = e.changedTouches[0].clientX - touchX.current;
+        touchX.current = null;
+        if (dx > 60 && hasPrev) onPrev();
+        else if (dx < -60 && hasNext) onNext();
+      }}
     >
-      {/* Dark backdrop */}
-      <div
-        className="absolute inset-0 bg-black/92"
-        onClick={onClose}
-        aria-hidden="true"
-      />
-
-      {/* Close */}
-      <button
-        onClick={onClose}
-        aria-label="Close photo viewer"
-        className="absolute top-4 right-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-sm hover:bg-white/20 transition-colors"
-      >
-        <X size={20} />
-      </button>
-
-      {/* Counter */}
-      <div className="absolute top-4 left-1/2 -translate-x-1/2 z-10 rounded-full bg-black/40 px-4 py-1.5 text-[12px] font-bold text-white/80 backdrop-blur-sm select-none">
-        {currentIndex + 1} / {photos.length}
+      <div className="flex h-16 shrink-0 items-center justify-between px-5 sm:px-8">
+        <p className="font-mono text-[12px] text-white/60 tabular-nums">
+          {String(currentIndex + 1).padStart(3, "0")} <span className="text-white/30">/</span> {String(photos.length).padStart(3, "0")}
+          <span className="ml-4 hidden text-white/35 sm:inline">{photo.originalName}</span>
+        </p>
+        <button
+          onClick={onClose}
+          aria-label="Close photo viewer"
+          className="flex h-10 w-10 items-center justify-center rounded-sm text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+        >
+          <X size={20} />
+        </button>
       </div>
 
-      {/* Prev */}
-      {hasPrev && (
-        <button
-          onClick={(e) => { e.stopPropagation(); onPrev(); }}
-          aria-label="Previous photo"
-          className="absolute left-4 top-1/2 -translate-y-1/2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-sm hover:bg-white/20 transition-colors"
-        >
-          <ChevronLeft size={22} />
-        </button>
-      )}
-
-      {/* Next */}
-      {hasNext && (
-        <button
-          onClick={(e) => { e.stopPropagation(); onNext(); }}
-          aria-label="Next photo"
-          className="absolute right-4 top-1/2 -translate-y-1/2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-sm hover:bg-white/20 transition-colors"
-        >
-          <ChevronRight size={22} />
-        </button>
-      )}
-
-      {/* Image */}
-      <div className="relative z-10 flex flex-col items-center max-w-[90vw] max-h-[90vh]">
+      <div className="relative flex min-h-0 flex-1 items-center justify-center px-4 sm:px-20" onClick={onClose}>
+        {hasPrev && (
+          <button onClick={(e) => { e.stopPropagation(); onPrev(); }} aria-label="Previous photo" className={`${navBtn} left-4`}>
+            <ChevronLeft size={26} />
+          </button>
+        )}
         <img
           key={photo._id}
           src={photo.url}
           alt={photo.originalName}
-          className="max-h-[82vh] max-w-[88vw] w-auto h-auto object-contain rounded-xl shadow-[0_8px_48px_rgba(0,0,0,0.7)]"
+          onClick={(e) => e.stopPropagation()}
+          className="photo-in max-h-full max-w-full select-none object-contain"
           draggable={false}
         />
+        {hasNext && (
+          <button onClick={(e) => { e.stopPropagation(); onNext(); }} aria-label="Next photo" className={`${navBtn} right-4`}>
+            <ChevronRight size={26} />
+          </button>
+        )}
+      </div>
 
-        {/* Filename caption */}
-        <div className="mt-3 flex items-center justify-center">
-          <p className="text-[12.5px] font-medium text-white/60 truncate max-w-[60vw] text-center">
-            {photo.originalName}
-          </p>
-        </div>
+      <div className="flex h-24 shrink-0 items-center justify-center gap-1.5 px-4">
+        {onSelect &&
+          thumbs.map((t, i) => {
+            const idx = from + i;
+            const active = idx === currentIndex;
+            return (
+              <button
+                key={t._id}
+                onClick={() => onSelect(idx)}
+                aria-label={`Go to photo ${idx + 1}`}
+                aria-current={active}
+                className={`hidden h-14 w-14 shrink-0 overflow-hidden rounded-sm transition-opacity sm:block ${
+                  active ? "opacity-100 outline outline-2 outline-offset-2 outline-primary-glow" : "opacity-40 hover:opacity-80"
+                }`}
+              >
+                <img src={t.url} alt="" className="h-full w-full object-cover" loading="lazy" draggable={false} />
+              </button>
+            );
+          })}
       </div>
     </div>,
     document.body

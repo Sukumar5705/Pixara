@@ -1,46 +1,50 @@
-import { useLocation } from "react-router-dom";
-import { Bell } from "lucide-react";
+import { useContext } from "react";
+import { useLocation, Link } from "react-router-dom";
+import { TopbarSlotContext } from "../ui/topbarSlot";
+import { Menu } from "lucide-react";
 
-/* ─── Route → Page Title / Breadcrumb mapping ──────────── */
-const routeMeta: Record<string, { title: string; crumb: string }> = {
-  "/app/dashboard": { title: "Dashboard", crumb: "Home › Dashboard" },
-  "/app/events": { title: "Events", crumb: "Home › Events" },
-  "/app/team": { title: "Team Members", crumb: "Home › Team" },
-  "/app/galleries": { title: "Published Galleries", crumb: "Home › Galleries" },
-  "/app/settings": { title: "Settings", crumb: "Home › Settings" },
+const titles: Record<string, { title: string; meta: string }> = {
+  "/app/dashboard": { title: "Studio overview", meta: "Events, assets and galleries" },
+  "/app/events": { title: "Events", meta: "Shoots and assignments" },
+  "/app/team": { title: "Team", meta: "Members and access" },
+  "/app/galleries": { title: "Galleries", meta: "Client delivery" },
+  "/app/settings": { title: "Settings", meta: "Account" },
 };
 
-/* ─── Component ─────────────────────────────────────────── */
-const Topbar = () => {
-  const { pathname } = useLocation();
+interface TopbarProps {
+  onMenu?: () => void;
+}
 
-  // Match exact path first; fall back to prefix match for nested routes like /app/events/:id
-  const meta =
-    routeMeta[pathname] ??
-    (pathname.startsWith("/app/events/")
-      ? { title: "Event Detail", crumb: "Home › Events › Detail" }
-      : { title: "Pixara", crumb: "Home" });
+const Topbar = ({ onMenu }: TopbarProps) => {
+  const { pathname } = useLocation();
+  const { setSlot } = useContext(TopbarSlotContext);
+  const isDetail = pathname.startsWith("/app/events/");
+  const entry = isDetail ? { title: "Event", meta: "" } : titles[pathname] ?? { title: "Pixara", meta: "" };
+  const code = isDetail ? `EVT_${pathname.split("/").pop()?.slice(-4).toUpperCase()}` : "";
 
   return (
-    <header className="sticky top-0 z-40 flex h-[64px] shrink-0 items-center justify-between gap-4 border-b border-[#E4E8EE] bg-white px-6">
-      {/* Left: title + breadcrumb */}
-      <div className="min-w-0">
-        <h1 className="text-[17px] font-extrabold text-[#111B33] leading-none">
-          {meta.title}
+    <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-canvas px-4 sm:px-6 lg:px-8">
+      <div className="flex min-w-0 items-center gap-3">
+        {onMenu && (
+          <button
+            onClick={onMenu}
+            className="flex h-8 w-8 items-center justify-center rounded-sm border border-line text-ink-secondary hover:bg-gridcell lg:hidden"
+            aria-label="Open navigation"
+          >
+            <Menu size={16} />
+          </button>
+        )}
+        {isDetail && (
+          <Link to="/app/events" className="hidden font-mono text-[11px] font-medium uppercase text-ink-muted hover:text-ink sm:block">
+            Events /
+          </Link>
+        )}
+        <h1 className="truncate font-display text-[16px] font-bold uppercase tracking-tight">
+          {isDetail ? code : entry.title}
         </h1>
-        <p className="mt-0.5 text-[11.5px] text-[#8290A5]">{meta.crumb}</p>
+        {entry.meta && <span className="hidden truncate text-[12px] text-ink-muted md:block">{entry.meta}</span>}
       </div>
-
-      {/* Right: bell + avatar */}
-      <div className="flex items-center gap-3">
-        {/* Notification bell — placeholder for future notification system */}
-        <button
-          className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E4E8EE] bg-white transition-colors hover:bg-[#F7F9FC]"
-          aria-label="Notifications"
-        >
-          <Bell size={16} className="text-[#586982]" />
-        </button>
-      </div>
+      <div ref={setSlot} className="flex shrink-0 items-center gap-2" />
     </header>
   );
 };

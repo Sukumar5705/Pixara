@@ -19,12 +19,12 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
 
     return (
       <div className="flex flex-col">
-        <label htmlFor={inputId} className="mb-1.5 block text-[13px] font-bold text-[#111B33]">
+        <label htmlFor={inputId} className="mb-1.5 block text-[12px] font-medium text-ink">
           {label}
         </label>
         <div className="relative">
           {icon && (
-            <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#586982]">
+            <div className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-secondary">
               {icon}
             </div>
           )}
@@ -41,28 +41,28 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
                 ref.current = e;
               }
             }}
-            className={`h-[44px] w-full rounded-xl border bg-white ${
-              icon ? "pl-11" : "pl-3.5"
+            className={`h-10 w-full rounded-sm border bg-canvas ${
+              icon ? "pl-10" : "pl-3"
             } ${
-              isPassword ? "pr-11" : "pr-3.5"
-            } text-[14px] text-[#111B33] placeholder:text-[#8290A5] outline-none transition-all duration-150 ${
+              isPassword ? "pr-10" : "pr-3"
+            } text-[13px] text-ink placeholder:text-ink-muted outline-none transition-colors duration-100 ${
               error
-                ? "border-[#DC4C4C] ring-4 ring-[#DC4C4C]/10"
-                : "border-[#E4E8EE] focus:border-[#1769FF] focus:ring-4 focus:ring-[#1769FF]/10"
+                ? "border-danger ring-1 ring-danger"
+                : "border-line hover:border-ink-muted focus:border-primary focus:ring-1 focus:ring-primary"
             }`}
           />
           {isPassword && (
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#586982] transition-colors hover:text-[#1769FF] focus:outline-none"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-secondary transition-colors hover:text-ink"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
-              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
           )}
         </div>
-        {error && <p className="mt-1 text-[12px] font-medium text-[#DC4C4C]">{error}</p>}
+        {error && <p className="mt-1 text-[12px] text-danger">{error}</p>}
       </div>
     );
   }

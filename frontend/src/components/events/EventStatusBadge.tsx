@@ -1,51 +1,18 @@
 import React from "react";
 import type { EventStatus } from "../../types/event";
+import { STATUS_TAG } from "./statusTag";
 
 interface EventStatusBadgeProps {
   status?: EventStatus;
+  /** kept for backwards compatibility with existing call sites */
   variant?: "card" | "page";
 }
 
-export const EventStatusBadge: React.FC<EventStatusBadgeProps> = ({
-  status,
-  variant = "page",
-}) => {
-  if (!status) return null;
-
-  const labels: Record<EventStatus, string> = {
-    draft: "Draft",
-    active: "Active",
-    published: "Published",
-  };
-
-  const cardStyles: Record<EventStatus, string> = {
-    draft: "border-white/60 text-white bg-transparent",
-    active: "border-white/70 text-white bg-transparent",
-    published: "border-white/80 text-white bg-transparent",
-  };
-
-  const pageStyles: Record<EventStatus, string> = {
-    draft: "border-[#D9E0EA] bg-[#F7F8FA] text-[#667085]",
-    active: "border-[#C9D8EE] bg-[#F3F7FC] text-[#315A8A]",
-    published: "border-[#C8D5E6] bg-[#F2F6FA] text-[#294A6B]",
-  };
-
-  const styles = variant === "card" ? cardStyles : pageStyles;
-
+export const EventStatusBadge: React.FC<EventStatusBadgeProps> = ({ status }) => {
+  const tag = STATUS_TAG[status ?? "draft"] ?? STATUS_TAG.draft;
   return (
-    <span
-      className={[
-        "inline-flex items-center",
-        "rounded-md",
-        "border",
-        "px-3 py-1",
-        "text-xs font-medium",
-        "tracking-[-0.01em]",
-        "whitespace-nowrap",
-        styles[status] || styles.draft,
-      ].join(" ")}
-    >
-      {labels[status] || status}
+    <span className={`inline-block whitespace-nowrap border px-1.5 py-0.5 font-mono text-[10px] font-medium ${tag.cls}`}>
+      {tag.label}
     </span>
   );
 };

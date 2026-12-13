@@ -115,10 +115,10 @@ export const PhotoUploader: React.FC<PhotoUploaderProps> = ({
         onDragEnter={onDragEnter}
         onDragLeave={onDragLeave}
         onDrop={onDrop}
-        className={`relative flex flex-col items-center justify-center gap-2 rounded-xl border py-6 px-4 text-center transition-all duration-150 ${
+        className={`relative flex flex-col items-center justify-center gap-2 rounded-sm border py-6 px-4 text-center transition-all duration-150 ${
           isDragging
-            ? "border-[#1769FF] bg-[#EEF4FF]"
-            : "border-dashed border-[#D1D9E6] bg-[#FAFAFA] hover:border-[#AABBCC] hover:bg-white"
+            ? "border-primary bg-primary-soft"
+            : "border-dashed border-line bg-surface hover:border-ink-muted hover:bg-canvas"
         }`}
       >
         {/* Hidden file input */}
@@ -135,8 +135,8 @@ export const PhotoUploader: React.FC<PhotoUploaderProps> = ({
 
         {/* Icon */}
         <div
-          className={`flex h-10 w-10 items-center justify-center rounded-xl transition-colors ${
-            isDragging ? "bg-[#1769FF]/10 text-[#1769FF]" : "bg-[#E4E8EE] text-[#8290A5]"
+          className={`flex h-10 w-10 items-center justify-center rounded-sm transition-colors ${
+            isDragging ? "bg-primary-soft text-primary" : "bg-line text-ink-muted"
           }`}
         >
           <UploadCloud size={20} />
@@ -144,31 +144,31 @@ export const PhotoUploader: React.FC<PhotoUploaderProps> = ({
 
         {/* Copy */}
         <div>
-          <p className="text-[13.5px] font-bold text-[#111B33]">
+          <p className="text-[13.5px] font-semibold text-ink">
             {isDragging ? "Drop photos here" : "Drag & drop photos here"}
           </p>
-          <p className="text-[12px] text-[#8290A5] mt-0.5">or</p>
+          <p className="text-[12px] text-ink-muted mt-0.5">or</p>
         </div>
 
         {/* Browse button */}
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="flex items-center gap-1.5 rounded-xl border border-[#E4E8EE] bg-white px-4 py-2 text-[12.5px] font-bold text-[#111B33] hover:bg-[#F7F9FC] hover:border-[#D1D9E6] transition-all shadow-[0_1px_4px_rgba(17,27,51,0.06)]"
+          className="flex items-center gap-1.5 rounded-sm border border-line bg-canvas px-4 py-2 text-[12.5px] font-semibold text-ink hover:bg-surface hover:border-line transition-all "
         >
-          <FolderOpen size={14} className="text-[#586982]" />
+          <FolderOpen size={14} className="text-ink-secondary" />
           Browse files
         </button>
 
         {/* Format hint */}
-        <p className="text-[11px] text-[#8290A5]">
+        <p className="text-[11px] text-ink-muted">
           JPEG · PNG · WebP · HEIC &nbsp;·&nbsp; Max 50 MB per file
         </p>
       </div>
 
       {/* Validation warning */}
       {warning && (
-        <p className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-[12px] text-amber-700 font-semibold">
+        <p className="rounded-sm bg-warning-soft border border-warning/30 px-3 py-2 text-[12px] text-warning font-semibold">
           ⚠️ {warning}
         </p>
       )}

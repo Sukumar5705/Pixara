@@ -1,61 +1,85 @@
-import React from "react";
-import { Images } from "lucide-react";
+import React, { useState } from "react";
 import type { GalleryPhoto } from "../../types/gallery";
+
+export type GalleryLayout = "masonry" | "uniform";
 
 interface GalleryGridProps {
   photos: GalleryPhoto[];
   onPhotoClick: (index: number) => void;
+  layout?: GalleryLayout;
 }
 
-// ── Skeleton card ─────────────────────────────────────────────────────────────
 const SkeletonCard: React.FC = () => (
-  <div className="aspect-[4/3] rounded-xl bg-[#E4E8EE] overflow-hidden relative">
-    <div className="absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-white/40 to-transparent" />
+  <div className="relative aspect-[4/3] overflow-hidden bg-gridcell">
+    <div className="absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-white/60 to-transparent" />
   </div>
 );
 
-/**
- * Public-facing photo grid.
- * Columns: 2 (mobile) → 3 (md) → 4 (lg)
- * No admin controls. Photo is the card.
- */
-const GalleryGrid: React.FC<GalleryGridProps> = ({ photos, onPhotoClick }) => {
-  // ── Empty state ───────────────────────────────────────────────────────────
+const Tile: React.FC<{
+  photo: GalleryPhoto;
+  index: number;
+  uniform: boolean;
+  onOpen: (i: number) => void;
+}> = ({ photo, index, uniform, onOpen }) => {
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <figure className={uniform ? "m-0" : "mb-4 break-inside-avoid"}>
+      <button
+        type="button"
+        onClick={() => onOpen(index)}
+        aria-label={`Open photo: ${photo.originalName}`}
+        className={[
+          "group relative block w-full cursor-zoom-in overflow-hidden border border-line bg-gridcell hover:border-ink",
+          uniform ? "aspect-[4/3]" : "min-h-[120px]",
+        ].join(" ")}
+      >
+        <img
+          src={photo.url}
+          alt={photo.originalName}
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          onLoad={() => setLoaded(true)}
+          className={[
+            "w-full transition-opacity duration-300",
+            uniform ? "h-full object-cover" : "h-auto",
+            loaded ? "opacity-100" : "opacity-0",
+          ].join(" ")}
+        />
+      </button>
+      <figcaption className="mt-1.5 flex justify-between gap-2 font-mono text-[10px] text-ink-muted">
+        <span className="truncate">{photo.originalName}</span>
+        <span className="shrink-0 tabular-nums">{String(index + 1).padStart(3, "0")}</span>
+      </figcaption>
+    </figure>
+  );
+};
+
+/** Photographs on a white sheet, each captioned with its file identifier. */
+const GalleryGrid: React.FC<GalleryGridProps> = ({ photos, onPhotoClick, layout = "masonry" }) => {
   if (photos.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#E4E8EE] bg-white py-20 text-center">
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F1F4F9] text-[#8290A5] mb-4">
-          <Images size={22} />
-        </div>
-        <p className="text-[14.5px] font-bold text-[#111B33]">No photographs yet</p>
-        <p className="text-[13px] text-[#586982] mt-1.5 max-w-[280px]">
-          The gallery is ready, but no photos are available right now. Check back soon.
+      <div className="border border-dashed border-line px-6 py-20 text-center">
+        <p className="text-[14px] font-semibold">No photographs yet</p>
+        <p className="mx-auto mt-1 max-w-[320px] text-[13px] leading-relaxed text-ink-secondary">
+          Your photographer hasn't added any photos to this gallery. Check back soon.
         </p>
       </div>
     );
   }
 
-  // ── Grid ──────────────────────────────────────────────────────────────────
+  const uniform = layout === "uniform";
+
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3">
+    <div
+      className={
+        uniform
+          ? "grid grid-cols-2 gap-x-3 gap-y-4 md:grid-cols-3 xl:grid-cols-4"
+          : "columns-2 gap-3 md:columns-3 xl:columns-4"
+      }
+    >
       {photos.map((photo, index) => (
-        <button
-          key={photo._id}
-          type="button"
-          onClick={() => onPhotoClick(index)}
-          aria-label={`Open photo: ${photo.originalName}`}
-          className="group relative aspect-[4/3] overflow-hidden rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769FF] focus-visible:ring-offset-2"
-        >
-          <img
-            src={photo.url}
-            alt={photo.originalName}
-            loading="lazy"
-            draggable={false}
-            className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
-          />
-          {/* Subtle hover veil — very light so photos stay dominant */}
-          <div className="absolute inset-0 bg-black/0 transition-colors duration-200 group-hover:bg-black/10" />
-        </button>
+        <Tile key={photo._id} photo={photo} index={index} uniform={uniform} onOpen={onPhotoClick} />
       ))}
     </div>
   );

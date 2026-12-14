@@ -43,3 +43,13 @@ Login/register share `AuthShell` (form left, contact-sheet panel right). Dashboa
 
 ## Fonts and dependencies
 `@fontsource-variable/instrument-sans`, `@fontsource-variable/ibm-plex-sans`, `@fontsource/ibm-plex-mono`. No CDN, no second CSS framework.
+
+## Motion
+- Easing: `--ease-out` (entrances) and `--ease-spring`. Reduced-motion disables all animation.
+- One orchestrated moment per page: `.reveal` staggers blocks in (`--i` index × 60ms). Route changes use `.route-in`.
+- Responds to action: `.lift` (card rises with petrol-tinted shadow), `.zoom` (image scales), `.crop` (viewfinder corner marks close in), button press scale, modal `.animate-modal` / drawer `.animate-drawer`, lightbox fade.
+- Data: metric numbers count up once (`CountUp`); loading uses `.skeleton` shimmer.
+- Atmosphere: `.wash` + `.grid-bg` on the auth panel only.
+
+## Homepage workflow section
+Public landing at `/` (signed-out only). `WorkflowSection` shows six steps. At `lg` (1024px) and up: a tablist with a sticky preview, scroll-linked through an IntersectionObserver with a 700ms lock after clicks or keys. Below `lg`: stacked steps with inline previews. Previews are presentation-only, use `FrameScene` imagery and contain no real credentials or unverified backend claims.

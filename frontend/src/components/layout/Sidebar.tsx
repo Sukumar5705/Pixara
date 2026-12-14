@@ -15,8 +15,8 @@ interface NavItem {
 const ICON = 16;
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
-  `flex items-center gap-3 rounded-sm px-3 py-2 text-[13px] font-medium transition-colors duration-100 ${
-    isActive ? "bg-ink text-white" : "text-ink-secondary hover:bg-gridcell hover:text-ink"
+  `flex items-center gap-3 rounded-sm px-3 py-2 text-[13px] font-medium transition-all duration-200 ${
+    isActive ? "bg-ink text-white shadow-[0_6px_14px_-6px_rgba(9,9,11,.5)]" : "text-ink-secondary hover:translate-x-0.5 hover:bg-gridcell hover:text-ink"
   }`;
 
 interface SidebarProps {

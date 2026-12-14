@@ -7,7 +7,11 @@ interface AuthShellProps {
   children: React.ReactNode;
 }
 
-const steps = ["Upload", "Curate", "Publish"];
+const steps = [
+  { title: "Upload", body: "Drop in JPEG, PNG, WebP or HEIC files straight from the shoot." },
+  { title: "Curate", body: "Review the grid with your team and mark the frames to deliver." },
+  { title: "Publish", body: "Share one private link. Your client opens it with a 6-digit PIN." },
+];
 
 /** Shared frame for sign-in and sign-up: form on white, photo index on the grid surface. */
 const AuthShell: React.FC<AuthShellProps> = ({ children }) => (
@@ -28,25 +32,26 @@ const AuthShell: React.FC<AuthShellProps> = ({ children }) => (
       </footer>
     </main>
 
-    <aside className="hidden flex-col border-l border-line bg-surface lg:flex">
-      <div className="flex h-14 items-center justify-between border-b border-line px-10">
-        <span className="label">Photo index</span>
-        <span className="meta">06 FRAMES</span>
+    <aside className="wash relative hidden flex-col overflow-hidden border-l border-line lg:flex"><div className="grid-bg pointer-events-none absolute inset-0" aria-hidden="true" />
+      <div className="relative flex h-14 items-center justify-between border-b border-line px-10">
+        <span className="label">Workflow</span>
+        <span className="meta">04 STEPS</span>
       </div>
 
-      <div className="flex flex-1 items-center px-10 py-10">
+      <div className="relative flex flex-1 items-center px-10 py-6">
         <ContactSheet />
       </div>
 
-      <div className="border-t border-line px-10 py-8">
-        <p className="max-w-[460px] font-display text-[24px] font-bold leading-tight tracking-tight">
+      <div className="relative border-t border-line bg-canvas/70 px-10 py-6">
+        <p className="max-w-[640px] font-display text-[24px] font-bold leading-tight tracking-tight">
           From the shoot to your client, in one private link.
         </p>
-        <ol className="mt-5 grid max-w-[460px] grid-cols-3 divide-x divide-line border border-line bg-canvas">
+        <ol className="mt-5 grid max-w-[640px] gap-4 xl:grid-cols-3">
           {steps.map((step, i) => (
-            <li key={step} className="px-3 py-2.5">
-              <span className="label block">{String(i + 1).padStart(2, "0")}</span>
-              <span className="text-[13px] font-medium">{step}</span>
+            <li key={step.title} className="border-t-2 border-ink pt-3">
+              <span className="font-mono text-[11px] text-primary">{String(i + 1).padStart(2, "0")}</span>
+              <p className="mt-0.5 text-[14px] font-semibold">{step.title}</p>
+              <p className="mt-1 text-[12px] leading-relaxed text-ink-secondary">{step.body}</p>
             </li>
           ))}
         </ol>

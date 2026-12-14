@@ -29,7 +29,7 @@ const Tile: React.FC<{
         onClick={() => onOpen(index)}
         aria-label={`Open photo: ${photo.originalName}`}
         className={[
-          "group relative block w-full cursor-zoom-in overflow-hidden border border-line bg-gridcell hover:border-ink",
+          "group crop lift relative block w-full cursor-zoom-in overflow-hidden border border-line bg-gridcell",
           uniform ? "aspect-[4/3]" : "min-h-[120px]",
         ].join(" ")}
       >
@@ -41,9 +41,9 @@ const Tile: React.FC<{
           draggable={false}
           onLoad={() => setLoaded(true)}
           className={[
-            "w-full transition-opacity duration-300",
+            "zoom w-full transition-[opacity,transform] duration-700",
             uniform ? "h-full object-cover" : "h-auto",
-            loaded ? "opacity-100" : "opacity-0",
+            loaded ? "opacity-100" : "opacity-0 scale-105",
           ].join(" ")}
         />
       </button>

@@ -65,7 +65,7 @@ const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
 
   return ReactDOM.createPortal(
     <div
-      className="on-ink fixed inset-0 z-[9000] flex flex-col bg-ink/[0.97]"
+      className="on-ink animate-overlay fixed inset-0 z-[9000] flex flex-col bg-ink/[0.97] backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label={`Photo viewer: ${photo.originalName}`}

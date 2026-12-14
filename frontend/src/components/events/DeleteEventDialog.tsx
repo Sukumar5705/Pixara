@@ -33,14 +33,14 @@ export const DeleteEventDialog: React.FC<DeleteEventDialogProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-ink/50 transition-opacity"
+        className="fixed inset-0 bg-ink/50 animate-overlay"
         onClick={() => {
           if (!isDeleting) onClose();
         }}
       />
 
       {/* Dialog card */}
-      <div className="relative w-full max-w-[440px] rounded-lg shadow-[0_8px_32px_rgba(9,9,11,0.16)] bg-canvas p-6  transition-all animate-fade-up">
+      <div className="relative w-full max-w-[440px] rounded-lg animate-modal shadow-[0_8px_32px_rgba(9,9,11,0.16)] bg-canvas p-6  transition-all animate-fade-up">
         <div className="flex h-12 w-12 items-center justify-center rounded-sm bg-danger-soft text-danger mb-4">
           <AlertTriangle size={24} />
         </div>

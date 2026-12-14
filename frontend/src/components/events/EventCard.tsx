@@ -21,9 +21,9 @@ export const EventCard: React.FC<EventCardProps> = ({ event }) => {
   return (
     <Link
       to={`/app/events/${event._id}`}
-      className="group flex flex-col rounded-sm border border-line bg-canvas transition-colors hover:border-ink"
+      className="group lift flex flex-col rounded-sm border border-line bg-canvas"
     >
-      <div className="relative aspect-[4/3] overflow-hidden border-b border-line bg-gridcell">
+      <div className="crop zoom relative aspect-[4/3] overflow-hidden border-b border-line bg-gridcell">
         {cover ? (
           <img src={cover.url} alt="" loading="lazy" className="h-full w-full object-cover" />
         ) : (

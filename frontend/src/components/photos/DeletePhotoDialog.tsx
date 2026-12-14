@@ -42,7 +42,7 @@ export const DeletePhotoDialog: React.FC<DeletePhotoDialogProps> = ({
       />
 
       {/* Dialog */}
-      <div className="relative w-full max-w-[420px] rounded-lg shadow-[0_8px_32px_rgba(9,9,11,0.16)] bg-canvas p-6  animate-fade-up">
+      <div className="relative w-full max-w-[420px] rounded-lg animate-modal shadow-[0_8px_32px_rgba(9,9,11,0.16)] bg-canvas p-6  animate-fade-up">
         <div className="flex h-10 w-11 items-center justify-center rounded-sm bg-danger-soft text-danger mb-4">
           <AlertTriangle size={22} />
         </div>

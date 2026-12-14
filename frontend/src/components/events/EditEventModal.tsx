@@ -80,12 +80,12 @@ export const EditEventModal: React.FC<EditEventModalProps> = ({ isOpen, onClose,
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-ink/50 transition-opacity"
+        className="fixed inset-0 bg-ink/50 animate-overlay"
         onClick={onClose}
       />
 
       {/* Modal Content */}
-      <div className="relative w-full max-w-[520px] rounded-lg shadow-[0_8px_32px_rgba(9,9,11,0.16)] bg-canvas p-6 sm:p-8  transition-all animate-fade-up">
+      <div className="relative w-full max-w-[520px] rounded-lg animate-modal shadow-[0_8px_32px_rgba(9,9,11,0.16)] bg-canvas p-6 sm:p-8  transition-all animate-fade-up">
         <div className="flex items-start justify-between pb-4 border-b border-line">
           <div>
             <h2 className="text-[20px] font-semibold text-ink">Edit Event</h2>

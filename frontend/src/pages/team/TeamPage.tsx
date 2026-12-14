@@ -73,7 +73,7 @@ const AddMemberModal: React.FC<AddMemberModalProps> = ({ onClose, onSuccess }) =
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-ink/50" onClick={onClose} />
       <div
-        className="relative w-full max-w-[440px] rounded-sm bg-canvas shadow-[0_8px_32px_rgba(9,9,11,0.16)] animate-fade-up"
+        className="relative w-full max-w-[440px] rounded-sm animate-modal bg-canvas shadow-[0_8px_32px_rgba(9,9,11,0.16)] animate-fade-up"
         role="dialog"
         aria-modal="true"
         aria-label="Add Team Member"

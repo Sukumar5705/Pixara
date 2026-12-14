@@ -21,7 +21,7 @@ const AppLayout = () => {
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div className="absolute inset-0 bg-ink/50" onClick={() => setMobileOpen(false)} aria-hidden="true" />
-          <div className="relative flex h-full animate-fade-up">
+          <div className="relative flex h-full animate-drawer">
             <Sidebar onClose={() => setMobileOpen(false)} />
             <button
               className="absolute right-[-44px] top-3 flex h-8 w-8 items-center justify-center rounded-sm bg-canvas"
@@ -37,7 +37,7 @@ const AppLayout = () => {
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <Topbar onMenu={() => setMobileOpen(true)} />
         <main className="flex-1 overflow-y-auto">
-          <Outlet />
+          <div key={location.pathname} className="route-in"><Outlet /></div>
         </main>
       </div>
     </div>

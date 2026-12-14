@@ -76,7 +76,7 @@ export const PhotoCard: React.FC<PhotoCardProps> = ({
           alt={photo.originalName}
           loading={index < 8 ? "eager" : "lazy"}
           onError={() => setImgError(true)}
-          className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
+          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
           draggable={false}
         />
       )}

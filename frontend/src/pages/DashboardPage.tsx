@@ -1,3 +1,4 @@
+import { CountUp } from "../components/ui/CountUp";
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Plus, RefreshCw, ExternalLink, Search } from "lucide-react";
@@ -33,15 +34,15 @@ const Metric = ({
 }: {
   index: number;
   label: string;
-  value: string;
+  value: number;
   note: string;
   accent?: boolean;
   loading?: boolean;
 }) => (
-  <div className="p-5">
+  <div className="reveal group p-5 transition-colors duration-300 hover:bg-canvas" style={{ "--i": index } as React.CSSProperties}>
     <p className="label">{pad(index)} / {label}</p>
     <p className="mt-1 font-display text-[28px] font-bold tabular-nums leading-tight">
-      {loading ? <span className="inline-block h-7 w-14 animate-pulse bg-gridcell align-middle" /> : value}
+      {loading ? <span className="skeleton inline-block h-7 w-14 align-middle" /> : <CountUp value={value} />}
     </p>
     <p className={`mt-1 text-[12px] ${accent ? "font-medium text-primary" : "text-ink-secondary"}`}>{loading ? " " : note}</p>
   </div>
@@ -142,13 +143,13 @@ const DashboardPage = () => {
         aria-label="Studio totals"
         className="grid grid-cols-2 border border-line bg-surface lg:grid-cols-4 lg:divide-x lg:divide-line max-lg:[&>*:nth-child(odd)]:border-r max-lg:[&>*:nth-child(odd)]:border-line max-lg:[&>*:nth-child(n+3)]:border-t max-lg:[&>*:nth-child(n+3)]:border-line"
       >
-        <Metric index={1} label="Events" value={fmt(list.length)} note={`${fmt(active.length)} awaiting curation`} accent={active.length > 0} loading={isLoading} />
-        <Metric index={2} label="Assets" value={fmt(totalPhotos)} note={`${fmt(totalSelected)} selected`} loading={photosLoading} />
-        <Metric index={3} label="Client galleries" value={fmt(published.length)} note="PIN-protected" loading={isLoading} />
+        <Metric index={1} label="Events" value={list.length} note={`${fmt(active.length)} awaiting curation`} accent={active.length > 0} loading={isLoading} />
+        <Metric index={2} label="Assets" value={totalPhotos} note={`${fmt(totalSelected)} selected`} loading={photosLoading} />
+        <Metric index={3} label="Client galleries" value={published.length} note="PIN-protected" loading={isLoading} />
         {isAdmin ? (
-          <Metric index={4} label="Team" value={fmt(team?.length ?? 0)} note="Members on the studio" loading={teamLoading} />
+          <Metric index={4} label="Team" value={team?.length ?? 0} note="Members on the studio" loading={teamLoading} />
         ) : (
-          <Metric index={4} label="Drafts" value={fmt(drafts.length)} note="Waiting to be finished" loading={isLoading} />
+          <Metric index={4} label="Drafts" value={drafts.length} note="Waiting to be finished" loading={isLoading} />
         )}
       </section>
 
@@ -170,10 +171,10 @@ const DashboardPage = () => {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {[0, 1, 2, 3].map((i) => (
               <div key={i} className="border border-line">
-                <div className="aspect-[4/3] animate-pulse bg-gridcell" />
+                <div className="aspect-[4/3] skeleton" />
                 <div className="space-y-2 p-3.5">
-                  <div className="h-3.5 w-3/4 animate-pulse bg-gridcell" />
-                  <div className="h-3 w-1/2 animate-pulse bg-gridcell" />
+                  <div className="h-3.5 w-3/4 skeleton" />
+                  <div className="h-3 w-1/2 skeleton" />
                 </div>
               </div>
             ))}
@@ -206,9 +207,10 @@ const DashboardPage = () => {
                 <Link
                   key={ev._id}
                   to={`/app/events/${ev._id}`}
-                  className="group block rounded-sm border border-line bg-canvas transition-colors hover:border-ink"
+                  className="group lift reveal block rounded-sm border border-line bg-canvas"
+                  style={{ "--i": i + 4 } as React.CSSProperties}
                 >
-                  <div className="relative aspect-[4/3] overflow-hidden border-b border-line bg-gridcell">
+                  <div className="crop zoom relative aspect-[4/3] overflow-hidden border-b border-line bg-gridcell">
                     {cover ? (
                       <img src={cover.url} alt={ev.title} loading="lazy" className="h-full w-full object-cover" />
                     ) : (

@@ -23,6 +23,7 @@ import SettingsPage from "./pages/settings/SettingsPage";
 
 // ── Public pages (no auth required) ──────────────────────────────────────────
 import PublicGalleryPage from "./pages/public/PublicGalleryPage";
+import HomePage from "./pages/public/HomePage";
 
 function App() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -68,7 +69,7 @@ function App() {
         {/* Root redirect */}
         <Route
           path="/"
-          element={<Navigate to={isAuthenticated ? "/app/dashboard" : "/login"} replace />}
+          element={isAuthenticated ? <Navigate to="/app/dashboard" replace /> : <HomePage />}
         />
 
         {/* 404 fallback */}

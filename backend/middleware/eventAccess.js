@@ -1,4 +1,5 @@
 const Event = require("../models/event");
+const validateObjectId = require("./validateObjectId");
 
 const checkEventAccess = async (req, res, next) => {
     try {
@@ -13,6 +14,12 @@ const checkEventAccess = async (req, res, next) => {
             });
         }
 
+        if (!validateObjectId.isValidObjectId(eventId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid eventId",
+            });
+        }
 
         const event = await Event.findById(eventId)
             .populate("createdBy", "name email")

@@ -96,6 +96,37 @@ describe("POST /api/photos/signed-url", () => {
     expect(res.status).toBe(403);
   });
 
+  it("rejects malformed event IDs before querying — 400", async () => {
+    const { token } = await createAdmin({ email: `admin-${Date.now()}@example.com` });
+
+    const res = await request(app)
+      .post("/api/photos/signed-url")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        eventId: "not-an-object-id",
+        originalName: "photo.jpg",
+        contentType: "image/jpeg",
+      });
+
+    expect(res.status).toBe(400);
+    expect(res.body.message).toBe("Invalid eventId");
+  });
+
+  it("returns 404 for a valid but nonexistent event ID", async () => {
+    const { token } = await createAdmin({ email: `admin-${Date.now()}@example.com` });
+
+    const res = await request(app)
+      .post("/api/photos/signed-url")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        eventId: "507f1f77bcf86cd799439011",
+        originalName: "photo.jpg",
+        contentType: "image/jpeg",
+      });
+
+    expect(res.status).toBe(404);
+  });
+
   it("unauthenticated request is rejected — 401", async () => {
     const { user: admin } = await createAdmin({ email: `admin-${Date.now()}@example.com` });
     const event = await Event.create({ title: "Event", createdBy: admin._id });

@@ -4,6 +4,7 @@ const Photo = require("../models/photo");
 const Event = require("../models/event");
 const generatePin = require("../utils/generatepin");
 const generateSlug = require("../utils/generateSlug");
+const validatePin = require("../utils/validatePin");
 const { generateSignedReadUrl } = require("../services/b2Service");
 
 // @desc    Publish a gallery for an event
@@ -17,6 +18,13 @@ const publishGallery = async (req, res) => {
             return res.status(400).json({
                 success: false,
                 message: "eventId is required",
+            });
+        }
+
+        if (customPin !== undefined && !validatePin(customPin)) {
+            return res.status(400).json({
+                success: false,
+                message: "Custom PIN must be a string containing exactly six numeric digits",
             });
         }
 
@@ -36,21 +44,19 @@ const publishGallery = async (req, res) => {
         const plainPin = customPin || generatePin(6);
         const hashedPin = await bcrypt.hash(plainPin, 10);
 
-        // Generate unique slug
-        let slug = generateSlug();
-        while (await Gallery.findOne({ slug })) {
-            slug = generateSlug();
-        }
-
         if (gallery) {
             // Update existing gallery
-            gallery.slug = slug;
             gallery.pin = hashedPin;
             gallery.isActive = true;
             gallery.publishedAt = Date.now();
             await gallery.save();
         } else {
             // Create new gallery
+            let slug = generateSlug();
+            while (await Gallery.findOne({ slug })) {
+                slug = generateSlug();
+            }
+
             gallery = await Gallery.create({
                 event: eventId,
                 slug,
@@ -96,6 +102,13 @@ const verifyPinAndGetPhotos = async (req, res) => {
             return res.status(400).json({
                 success: false,
                 message: "PIN is required",
+            });
+        }
+
+        if (!validatePin(pin)) {
+            return res.status(400).json({
+                success: false,
+                message: "PIN must be a string containing exactly six numeric digits",
             });
         }
 

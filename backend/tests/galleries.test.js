@@ -65,6 +65,7 @@ describe("POST /api/galleries/publish", () => {
     expect(res.status).toBe(201);
     expect(res.body.success).toBe(true);
     expect(res.body.data).toHaveProperty("pin");
+    expect(res.body.data.pin).toMatch(/^[0-9]{6}$/);
     expect(res.body.data).toHaveProperty("slug");
     expect(res.body.data).toHaveProperty("url");
   });
@@ -79,6 +80,35 @@ describe("POST /api/galleries/publish", () => {
 
     expect(res.status).toBe(201);
     expect(res.body.data.pin).toBe("123456");
+  });
+
+  it("preserves leading zeros in a custom PIN", async () => {
+    const { adminToken, event } = await setupPublishable();
+
+    const res = await request(app)
+      .post("/api/galleries/publish")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ eventId: event._id.toString(), customPin: "012345" });
+
+    expect(res.status).toBe(201);
+    expect(res.body.data.pin).toBe("012345");
+  });
+
+  it.each([
+    "12345",
+    "1234567",
+    "12a456",
+    "12345 ",
+    123456,
+  ])("rejects invalid custom PIN %p with 400", async (customPin) => {
+    const { adminToken, event } = await setupPublishable();
+
+    const res = await request(app)
+      .post("/api/galleries/publish")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ eventId: event._id.toString(), customPin });
+
+    expect(res.status).toBe(400);
   });
 
   it("team member cannot publish a gallery — 403", async () => {
@@ -116,22 +146,26 @@ describe("POST /api/galleries/publish", () => {
     expect(res.status).toBe(400);
   });
 
-  it("republishing generates a new slug and PIN", async () => {
+  it("republishing preserves the original gallery URL", async () => {
     const { adminToken, event } = await setupPublishable();
 
     const first = await request(app)
       .post("/api/galleries/publish")
       .set("Authorization", `Bearer ${adminToken}`)
-      .send({ eventId: event._id.toString() });
+      .send({ eventId: event._id.toString(), customPin: "111111" });
 
     const second = await request(app)
       .post("/api/galleries/publish")
       .set("Authorization", `Bearer ${adminToken}`)
-      .send({ eventId: event._id.toString() });
+      .send({ eventId: event._id.toString(), customPin: "222222" });
 
     expect(second.status).toBe(201);
-    // Slug is regenerated on each publish
-    expect(second.body.data.slug).not.toBe(first.body.data.slug);
+    expect(second.body.data.slug).toBe(first.body.data.slug);
+    expect(second.body.data.url).toBe(first.body.data.url);
+    expect(second.body.data.pin).toBe("222222");
+
+    const galleryCount = await Gallery.countDocuments({ event: event._id });
+    expect(galleryCount).toBe(1);
   });
 });
 
@@ -178,6 +212,28 @@ describe("POST /api/galleries/:slug/verify", () => {
     expect(res.body.success).toBe(false);
   });
 
+  it("republishing keeps the same URL and verifies with the updated PIN", async () => {
+    const { adminToken, event } = await setupPublishable();
+
+    const first = await request(app)
+      .post("/api/galleries/publish")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ eventId: event._id.toString(), customPin: "111111" });
+
+    const second = await request(app)
+      .post("/api/galleries/publish")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ eventId: event._id.toString(), customPin: "222222" });
+
+    expect(second.body.data.slug).toBe(first.body.data.slug);
+    expect(second.body.data.url).toBe(first.body.data.url);
+
+    const updatedPinRes = await request(app)
+      .post(`/api/galleries/${second.body.data.slug}/verify`)
+      .send({ pin: "222222" });
+    expect(updatedPinRes.status).toBe(200);
+  });
+
   it("missing PIN returns 400", async () => {
     const { slug } = await publishAndGetCreds();
 
@@ -186,6 +242,18 @@ describe("POST /api/galleries/:slug/verify", () => {
       .send({});
 
     expect(res.status).toBe(400);
+  });
+
+  it("rejects invalid PIN formats with 400", async () => {
+    const { slug } = await publishAndGetCreds();
+
+    for (const pin of ["12345", "1234567", 123456]) {
+      const res = await request(app)
+        .post(`/api/galleries/${slug}/verify`)
+        .send({ pin });
+
+      expect(res.status).toBe(400);
+    }
   });
 
   it("non-existent slug returns 404", async () => {
